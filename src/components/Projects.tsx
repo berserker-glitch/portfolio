@@ -1,16 +1,10 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { ArrowUpRight } from 'lucide-react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import './Projects.css'
 
-import {
-    AnonAIAnimation,
-    MohibiMathsAnimation,
-    ElPatioAnimation,
-    ScolinkAnimation,
-    DobeAnimation,
-    ArticleMasterAnimation,
-    Lea4nAnimation,
-} from './ProjectAnimations'
+gsap.registerPlugin(ScrollTrigger)
 
 const projects = [
     {
@@ -19,8 +13,10 @@ const projects = [
         description: 'A Moroccan legal research assistant that retrieves relevant passages from a large document library and turns them into source-backed answers.',
         stack: ['React', 'Node.js', 'Prisma', 'RAG', 'Tailwind'],
         link: 'https://9anonai.com',
-        ImageComponent: AnonAIAnimation,
-        featured: true,
+        domain: '9anonai.com',
+        image: '/9anonai.png',
+        imageAlt: '9anon AI interface with a legal question input and a sidebar of research conversations.',
+        slug: '9anon',
     },
     {
         title: 'MohibiMaths',
@@ -28,8 +24,10 @@ const projects = [
         description: 'A learning platform built around structured lessons, practice, and a single place for students and teachers to work.',
         stack: ['React', 'Node.js', 'Prisma', 'Tailwind'],
         link: 'https://mohibimaths.com',
-        ImageComponent: MohibiMathsAnimation,
-        featured: false,
+        domain: 'mohibimaths.com',
+        image: '/mohibimaths.png',
+        imageAlt: 'MohibiMaths dashboard showing course management, lessons, and student administration.',
+        slug: 'mohibi',
     },
     {
         title: 'El Patio',
@@ -37,8 +35,10 @@ const projects = [
         description: 'A conversion-focused cultural landing page with a strong visual system, responsive layouts, and a fast path to booking.',
         stack: ['React', 'Tailwind', 'Responsive UI'],
         link: 'https://elpatiocultural.com',
-        ImageComponent: ElPatioAnimation,
-        featured: false,
+        domain: 'elpatiocultural.com',
+        image: '/elpatio.png',
+        imageAlt: 'El Patio Cultural website featuring traditional architecture and the story of the cultural space.',
+        slug: 'patio',
     },
     {
         title: 'Scolink',
@@ -46,8 +46,10 @@ const projects = [
         description: 'A central workspace for educational centers to organize daily operations, staff, and student records.',
         stack: ['React', 'Node.js', 'Prisma', 'Tailwind'],
         link: 'https://scolink.ink',
-        ImageComponent: ScolinkAnimation,
-        featured: false,
+        domain: 'scolink.ink',
+        image: '/scolink.png',
+        imageAlt: 'Scolink homepage introducing its workspace for educational centers.',
+        slug: 'scolink',
     },
     {
         title: 'Dobe',
@@ -55,8 +57,10 @@ const projects = [
         description: 'A single workspace for using multiple AI models without jumping between separate tabs and tools.',
         stack: ['React', 'Node.js', 'AI integrations', 'Tailwind'],
         link: 'https://dobe.chat',
-        ImageComponent: DobeAnimation,
-        featured: false,
+        domain: 'dobe.chat',
+        image: '/dobe.png',
+        imageAlt: 'Dobe chat workspace with conversation history, a message composer, and AI model selection.',
+        slug: 'dobe',
     },
     {
         title: 'ArticleMaster',
@@ -64,8 +68,10 @@ const projects = [
         description: 'A pipeline that turns YouTube videos into structured, SEO-ready article drafts.',
         stack: ['React', 'Node.js', 'YouTube pipeline', 'SEO'],
         link: 'https://github.com/berserker-glitch/article-master',
-        ImageComponent: ArticleMasterAnimation,
-        featured: false,
+        domain: 'github.com / article-master',
+        image: '/articlemaster.png',
+        imageAlt: 'ArticleMaster dashboard with a YouTube URL input, article generation status, and recent drafts.',
+        slug: 'articlemaster',
     },
     {
         title: 'Lea4n',
@@ -73,115 +79,164 @@ const projects = [
         description: 'A study tool that lets students ask questions against their own PDF materials and find grounded answers.',
         stack: ['React', 'Node.js', 'PDF retrieval', 'Tailwind'],
         link: 'https://lea4n.com',
-        ImageComponent: Lea4nAnimation,
-        featured: false,
+        domain: 'lea4n.com',
+        image: '/lea4n.png',
+        imageAlt: 'Lea4n study workspace with a sidebar for organizing learning materials by subject.',
+        slug: 'lea4n',
     },
 ]
 
+type Project = (typeof projects)[number]
+
+function ProjectImage({ project, featured = false }: { project: Project; featured?: boolean }) {
+    return (
+        <a
+            className={`project-visual project-visual--${project.slug}${featured ? ' project-visual--featured' : ''}`}
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${project.title} ${project.slug === 'articlemaster' ? 'on GitHub' : 'website'} (opens in a new tab)`}
+        >
+            <div className="project-screen">
+                <div className="project-screen-bar" aria-hidden="true">
+                    <span className="project-screen-dots"><i /><i /><i /></span>
+                    <span>{project.domain}</span>
+                    <span className="project-screen-bar-end" />
+                </div>
+                <img
+                    src={project.image}
+                    alt={project.imageAlt}
+                    width="1920"
+                    height="1080"
+                    loading={featured ? 'eager' : 'lazy'}
+                    fetchPriority={featured ? 'high' : undefined}
+                    decoding="async"
+                    className="project-screenshot"
+                />
+            </div>
+            <span className="project-visual-link" aria-hidden="true">
+                {project.slug === 'articlemaster' ? 'Explore the code' : 'Explore project'}
+                <ArrowUpRight size={17} strokeWidth={1.6} />
+            </span>
+            {featured && <span className="project-feature-label" aria-hidden="true">Featured project / 01</span>}
+        </a>
+    )
+}
+
+function ProjectStack({ project }: { project: Project }) {
+    return (
+        <ul className="project-stack" aria-label={`${project.title} technologies`}>
+            {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
+        </ul>
+    )
+}
+
+function ProjectLink({ project }: { project: Project }) {
+    return (
+        <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="project-text-link"
+            aria-label={`${project.slug === 'articlemaster' ? 'View code for' : 'Visit'} ${project.title} (opens in a new tab)`}
+        >
+            {project.slug === 'articlemaster' ? 'View code' : 'Visit project'}
+            <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
+        </a>
+    )
+}
+
 export default function Projects() {
-    const container = useRef<HTMLDivElement>(null)
+    const container = useRef<HTMLElement>(null)
+    const featured = projects[0]
 
     useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        const media = gsap.matchMedia()
 
-        const ctx = gsap.context(() => {
-            const cards = gsap.utils.toArray<HTMLElement>('.project-card')
-
-            cards.forEach((card) => {
-                gsap.from(card, {
-                    y: 60,
+        media.add('(prefers-reduced-motion: no-preference)', () => {
+            gsap.utils.toArray<HTMLElement>('[data-work-reveal]').forEach((element) => {
+                gsap.from(element, {
+                    y: 18,
                     opacity: 0,
-                    duration: 0.8,
-                    ease: 'power3.out',
+                    duration: 0.58,
+                    ease: 'power2.out',
+                    clearProps: 'transform,opacity',
                     scrollTrigger: {
-                        trigger: card,
-                        start: 'top 85%',
-                        toggleActions: 'play none none reverse',
+                        trigger: element,
+                        start: 'top 89%',
+                        once: true,
                     },
                 })
-
             })
         }, container)
 
-        return () => ctx.revert()
+        return () => media.revert()
     }, [])
 
     return (
-        <section id="projects" ref={container} aria-labelledby="projects-title" className="relative border-t border-white/10 py-24 md:py-32">
-            <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+        <section id="projects" ref={container} aria-labelledby="projects-title" className="work-section">
+            <header className="work-heading" data-work-reveal>
+                <div>
+                    <p className="work-eyebrow"><span>Selected work</span><span className="work-count">{String(projects.length).padStart(2, '0')} projects</span></p>
+                    <h2 id="projects-title" className="section-title">Ideas, made <em>real.</em></h2>
+                </div>
+                <p className="section-copy work-intro">AI tools, learning platforms, and the systems behind them. A selection of what I build.</p>
+            </header>
 
-            <div className="mb-16 flex flex-col gap-2 md:mb-24">
-                <p className="font-mono text-sm tracking-widest text-primary">01 / Work</p>
-                <h2 id="projects-title" className="text-4xl font-sans font-bold tracking-tighter text-foreground md:text-6xl">
-                    Selected work
-                </h2>
-            </div>
+            <article className="project-featured" aria-labelledby="project-9anon-title" data-work-reveal>
+                <ProjectImage project={featured} featured />
 
-            <div className="flex flex-col gap-20 md:gap-32">
-                {projects.map((project, index) => (
-                    <article
-                        key={project.title}
-                        className={`project-card group relative flex flex-col items-center gap-8 ${project.featured ? 'md:flex-col' : index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-                            } md:gap-16`}
-                    >
-                        <div
-                            className={`relative flex w-full items-center justify-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-muted/30 transition-colors duration-500 group-hover:border-primary/50 ${project.featured ? 'h-[50vh] md:h-[70vh]' : 'h-[40vh] md:h-[50vh] md:w-[55%]'
-                                }`}
-                        >
-                            <div className="pointer-events-none absolute inset-0 z-10 bg-primary/20 opacity-0 mix-blend-overlay transition-opacity duration-500 group-hover:opacity-100" />
-                            <project.ImageComponent
-                                className="project-img absolute z-0 h-full w-full object-cover object-center opacity-80 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
-                            />
-                            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
+                <div className="project-featured-content">
+                    <div className="project-featured-title">
+                        <p className="project-eyebrow">{featured.eyebrow}</p>
+                        <h3 id="project-9anon-title">{featured.title}</h3>
+                        <p className="project-featured-line">Legal research.<br /><em>Grounded in sources.</em></p>
+                    </div>
+                    <div className="project-featured-description">
+                        <p className="project-description">{featured.description}</p>
+                        <ProjectStack project={featured} />
+                        <ProjectLink project={featured} />
+                    </div>
+                </div>
 
-                            {project.featured && (
-                                <div className="absolute left-6 top-6 flex items-center gap-2">
-                                    <div className="h-2 w-2 rounded-full bg-primary" />
-                                    <span className="rounded border border-white/10 bg-background/80 px-2 py-1 font-mono text-xs tracking-widest text-primary backdrop-blur-md">
-                                        Lead project
-                                    </span>
-                                </div>
-                            )}
+                <details className="project-details" onToggle={() => ScrollTrigger.refresh()}>
+                    <summary>
+                        <span className="project-details-label"><span aria-hidden="true">↳</span> A closer look at the system</span>
+                        <Plus size={18} strokeWidth={1.5} className="project-details-icon" aria-hidden="true" />
+                    </summary>
+                    <div className="project-details-content">
+                        <div className="project-details-intro">
+                            <p className="project-eyebrow">Retrieval-augmented generation</p>
+                            <p>The answer starts with the documents. Relevant legal passages give each response a source to refer back to.</p>
                         </div>
+                        <ol className="project-flow">
+                            <li><span className="project-flow-index">01</span><strong>Ask a question</strong><span>A question about Moroccan law.</span><ArrowRight size={18} aria-hidden="true" /></li>
+                            <li><span className="project-flow-index">02</span><strong>Find the passages</strong><span>Relevant material from the document library.</span><ArrowRight size={18} aria-hidden="true" /></li>
+                            <li><span className="project-flow-index">03</span><strong>Answer with sources</strong><span>A response grounded in retrieved material.</span></li>
+                        </ol>
+                    </div>
+                </details>
+            </article>
 
-                        <div className={`flex w-full flex-col gap-6 ${project.featured ? 'items-center text-center md:w-2/3' : 'md:w-[45%]'}`}>
-                            <div className="flex flex-col gap-3">
-                                <p className="font-mono text-xs tracking-widest text-primary">{project.eyebrow}</p>
-                                <h3 className="text-3xl font-sans font-bold tracking-tighter text-foreground transition-colors duration-500 group-hover:text-primary md:text-5xl">
-                                    {project.title}
-                                </h3>
-                                <p className="max-w-xl font-serif text-lg italic leading-relaxed text-muted-foreground md:text-xl">
-                                    {project.description}
-                                </p>
-                            </div>
-
-                            <div className={`flex flex-wrap gap-2 ${project.featured ? 'justify-center' : ''}`}>
-                                {project.stack.map((technology) => (
-                                    <span
-                                        key={technology}
-                                        className="rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-foreground transition-colors duration-300 group-hover:border-white/20 group-hover:bg-white/[0.08]"
-                                    >
-                                        {technology}
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="mt-2">
-                                <a
-                                    href={project.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Open ${project.title}`}
-                                    className="magnetic-target group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3 font-bold text-background transition-all hover:scale-105 active:scale-95"
-                                >
-                                    <span className="relative z-10">Open project</span>
-                                    <ArrowUpRight className="relative z-10 h-4 w-4 transition-all duration-300 group-hover/btn:-translate-y-1 group-hover/btn:translate-x-1" />
-                                    <div className="absolute inset-0 translate-y-full bg-primary transition-transform duration-300 ease-out group-hover/btn:translate-y-0" />
-                                </a>
-                            </div>
+            <div className="work-gallery">
+                {projects.slice(1).map((project, index) => (
+                    <article className="project-entry" key={project.slug} aria-labelledby={`project-${project.slug}-title`} data-work-reveal>
+                        <div className="project-meta"><span>{String(index + 2).padStart(2, '0')}</span><span>{project.eyebrow}</span></div>
+                        <ProjectImage project={project} />
+                        <div className="project-entry-heading">
+                            <h3 id={`project-${project.slug}-title`}>{project.title}</h3>
+                            <ProjectLink project={project} />
                         </div>
+                        <p className="project-description">{project.description}</p>
+                        <ProjectStack project={project} />
                     </article>
                 ))}
+            </div>
+
+            <div className="work-endnote">
+                <span className="work-endnote-mark" aria-hidden="true">↳</span>
+                <p>From the first interface to the logic behind it.</p>
+                <a href="#skills">Explore my toolkit <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
         </section>
     )

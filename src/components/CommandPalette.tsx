@@ -1,31 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Command } from 'cmdk'
-import { Code2, Cpu, Github, Mail, MonitorPlay, X } from 'lucide-react'
-
-const githubUrl = 'https://github.com/berserker-glitch'
-const emailUrl = 'mailto:yassermbarek25@gmail.com'
+import { ArrowDown, ArrowUp, ArrowUpRight, Code2, CornerDownLeft, Cpu, Github, House, Mail, Search, X } from 'lucide-react'
+import './CommandPalette.css'
 
 export default function CommandPalette() {
     const [open, setOpen] = useState(false)
+    const [search, setSearch] = useState('')
+    const dialogRef = useRef<HTMLDialogElement>(null)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const pendingSection = useRef<string | null>(null)
 
     useEffect(() => {
         const handleKeyboard = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setOpen(false)
-                return
-            }
-
+            if (event.isComposing || event.repeat) return
             if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
                 event.preventDefault()
-                setOpen((isOpen) => !isOpen)
+                setSearch('')
+                setOpen((current) => !current)
             }
         }
-
-        const openPalette = () => setOpen(true)
+        const openPalette = () => {
+            setSearch('')
+            setOpen(true)
+        }
 
         document.addEventListener('keydown', handleKeyboard)
         window.addEventListener('open-command-palette', openPalette)
-
         return () => {
             document.removeEventListener('keydown', handleKeyboard)
             window.removeEventListener('open-command-palette', openPalette)
@@ -33,103 +33,82 @@ export default function CommandPalette() {
     }, [])
 
     useEffect(() => {
-        if (!open) return
-
+        if (!open || !dialogRef.current) return
+        const dialog = dialogRef.current
+        const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
         const previousOverflow = document.body.style.overflow
         document.body.style.overflow = 'hidden'
+        if (!dialog.open) dialog.showModal()
+        const focusFrame = window.requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
 
         return () => {
+            window.cancelAnimationFrame(focusFrame)
+            if (dialog.open) dialog.close()
             document.body.style.overflow = previousOverflow
+            if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true })
+
+            const sectionId = pendingSection.current
+            pendingSection.current = null
+            if (sectionId) {
+                window.requestAnimationFrame(() => {
+                    const section = document.getElementById(sectionId)
+                    if (!section) return
+                    if (!section.hasAttribute('tabindex')) section.setAttribute('tabindex', '-1')
+                    section.focus({ preventScroll: true })
+                    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    section.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' })
+                })
+            }
         }
     }, [open])
 
-    if (!open) return null
-
-    const runCommand = (command: () => void) => {
-        command()
+    const navigateTo = (id: string) => {
+        pendingSection.current = id
         setOpen(false)
     }
 
-    const scrollTo = (id: string) => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    }
-
     return (
-        <div
-            className="fixed inset-0 z-[60] flex items-start justify-center bg-background/80 px-4 pt-[15vh] backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="command-palette-title"
-            onPointerDown={(event) => {
-                if (event.target === event.currentTarget) setOpen(false)
+        <dialog
+            ref={dialogRef}
+            className="palette-dialog"
+            aria-labelledby="palette-title"
+            aria-describedby="palette-description"
+            onCancel={(event) => {
+                event.preventDefault()
+                setOpen(false)
+            }}
+            onClose={() => setOpen(false)}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                    const bounds = event.currentTarget.getBoundingClientRect()
+                    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) setOpen(false)
+                }
             }}
         >
-            <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-muted shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
-                <h2 id="command-palette-title" className="sr-only">Quick actions</h2>
-
-                <Command label="Global command palette" loop className="w-full font-sans">
-                    <div className="flex items-center border-b border-white/10 px-4">
-                        <Command.Input
-                            autoFocus
-                            aria-label="Search commands"
-                            placeholder="Type a command or search..."
-                            className="h-14 w-full bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
-                        />
-                        <button
-                            type="button"
-                            aria-label="Close command palette"
-                            onClick={() => setOpen(false)}
-                            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
-                    </div>
-
-                    <Command.List className="max-h-[320px] overflow-y-auto p-2">
-                        <Command.Empty className="py-6 text-center text-sm text-muted-foreground">
-                            No results found.
-                        </Command.Empty>
-
-                        <Command.Group heading="Navigation" className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                            <Command.Item
-                                onSelect={() => runCommand(() => window.scrollTo({ top: 0, behavior: 'smooth' }))}
-                                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm text-foreground data-[selected=true]:bg-primary/20 data-[selected=true]:text-primary"
-                            >
-                                <MonitorPlay className="h-4 w-4" /> Go to home
-                            </Command.Item>
-                            <Command.Item
-                                onSelect={() => runCommand(() => scrollTo('projects'))}
-                                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm text-foreground data-[selected=true]:bg-primary/20 data-[selected=true]:text-primary"
-                            >
-                                <Code2 className="h-4 w-4" /> View work
-                            </Command.Item>
-                            <Command.Item
-                                onSelect={() => runCommand(() => scrollTo('skills'))}
-                                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm text-foreground data-[selected=true]:bg-primary/20 data-[selected=true]:text-primary"
-                            >
-                                <Cpu className="h-4 w-4" /> View skills
-                            </Command.Item>
-                        </Command.Group>
-
-                        <Command.Separator className="mx-2 my-1 h-px bg-white/10" />
-
-                        <Command.Group heading="Actions" className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                            <Command.Item
-                                onSelect={() => runCommand(() => { window.location.href = emailUrl })}
-                                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm text-foreground data-[selected=true]:bg-primary/20 data-[selected=true]:text-primary"
-                            >
-                                <Mail className="h-4 w-4" /> Email me
-                            </Command.Item>
-                            <Command.Item
-                                onSelect={() => runCommand(() => window.open(githubUrl, '_blank', 'noopener,noreferrer'))}
-                                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm text-foreground data-[selected=true]:bg-primary/20 data-[selected=true]:text-primary"
-                            >
-                                <Github className="h-4 w-4" /> View GitHub
-                            </Command.Item>
-                        </Command.Group>
-                    </Command.List>
-                </Command>
+            <div className="palette-heading">
+                <div><h2 id="palette-title">Quick navigation</h2><p id="palette-description">Explore the work or start a conversation.</p></div>
+                <button type="button" className="palette-close" aria-label="Close command palette" onClick={() => setOpen(false)}><X size={17} aria-hidden="true" /></button>
             </div>
-        </div>
+            <Command label="Portfolio commands" loop className="palette-command">
+                <div className="palette-search">
+                    <Search size={18} aria-hidden="true" />
+                    <Command.Input ref={inputRef} value={search} onValueChange={setSearch} aria-label="Search navigation and actions" placeholder="Where would you like to go?" />
+                    <kbd>esc</kbd>
+                </div>
+                <Command.List className="palette-list" label="Navigation and actions">
+                    <Command.Empty className="palette-empty">No matches. Try work, craft, or email.</Command.Empty>
+                    <Command.Group heading="Explore">
+                        <Command.Item value="home" keywords={['intro', 'about', 'top']} onSelect={() => navigateTo('main-content')}><House aria-hidden="true" /><span>Back to the introduction</span><span className="palette-item-meta">Home</span></Command.Item>
+                        <Command.Item value="work" keywords={['projects', 'portfolio', 'code']} onSelect={() => navigateTo('projects')}><Code2 aria-hidden="true" /><span>Selected work</span><span className="palette-item-meta">Projects</span></Command.Item>
+                        <Command.Item value="craft" keywords={['skills', 'stack', 'engineering', 'technology']} onSelect={() => navigateTo('skills')}><Cpu aria-hidden="true" /><span>Engineering & craft</span><span className="palette-item-meta">Skills</span></Command.Item>
+                        <Command.Item value="contact" keywords={['hire', 'talk', 'get in touch']} onSelect={() => navigateTo('footer')}><Mail aria-hidden="true" /><span>Get in touch</span><span className="palette-item-meta">Contact</span></Command.Item>
+                    </Command.Group>
+                    <Command.Separator className="palette-separator" />
+                    <Command.Item value="github" keywords={['source', 'repositories', 'berserker-glitch']} onSelect={() => { window.open('https://github.com/berserker-glitch', '_blank', 'noopener,noreferrer'); setOpen(false) }}><Github aria-hidden="true" /><span>Explore my GitHub</span><ArrowUpRight className="palette-external" aria-hidden="true" /></Command.Item>
+                    <Command.Item value="email" keywords={['mail', 'message', 'yassermbarek25@gmail.com']} onSelect={() => { window.location.href = 'mailto:yassermbarek25@gmail.com'; setOpen(false) }}><Mail aria-hidden="true" /><span>Write me an email</span><ArrowUpRight className="palette-external" aria-hidden="true" /></Command.Item>
+                </Command.List>
+                <div className="palette-hints" aria-hidden="true"><span><kbd><ArrowUp size={11} /><ArrowDown size={11} /></kbd> Navigate</span><span><kbd><CornerDownLeft size={12} /></kbd> Open</span><span className="palette-hint-close"><kbd>esc</kbd> Close</span></div>
+            </Command>
+        </dialog>
     )
 }

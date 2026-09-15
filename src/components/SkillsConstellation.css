@@ -1,0 +1,345 @@
+.skills-section {
+    border-top: 1px solid rgb(241 244 242 / 10%);
+    padding-block: clamp(5rem, 9vw, 8.5rem);
+    scroll-margin-top: 6rem;
+}
+
+.skills-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    align-items: start;
+    gap: clamp(2.5rem, 7vw, 7rem);
+}
+
+.skills-section-label {
+    display: block;
+    margin-bottom: 1.75rem;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.skills-heading {
+    margin-bottom: 1.75rem;
+    font-size: clamp(2.4rem, 4.3vw, 4.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.055em;
+}
+
+.skills-heading span { color: var(--muted-foreground); }
+.skills-intro { max-width: 35rem; }
+
+.skills-philosophy {
+    max-width: 31rem;
+    margin-top: 1.05rem;
+    color: var(--muted-foreground);
+    font-size: 0.95rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+}
+
+.skills-capabilities {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(241 244 242 / 10%);
+}
+
+.skills-capability {
+    display: grid;
+    grid-template-columns: 9.1rem minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.skills-capability dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    padding-top: 0.1rem;
+    color: var(--foreground);
+    font-size: 0.81rem;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.skills-capability-index {
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.63rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.skills-capability dd {
+    color: var(--muted-foreground);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    line-height: 1.95;
+    text-wrap: pretty;
+}
+
+.craft-study {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgb(241 244 242 / 13%);
+    border-radius: 0.85rem;
+    background: #101416;
+    box-shadow: 0 24px 65px -45px rgb(0 0 0 / 65%);
+}
+
+.craft-study-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 1.75rem;
+}
+
+.craft-study-caption,
+.craft-code-label {
+    display: block;
+    color: var(--muted-foreground);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.63rem;
+    letter-spacing: -0.02em;
+}
+
+.craft-study-header h3 {
+    margin-top: 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+}
+
+.craft-replay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin-right: -0.35rem;
+    padding: 0.5rem 0.35rem;
+    color: var(--muted-foreground);
+    font-size: 0.7rem;
+    transition: color 180ms ease;
+}
+
+.craft-replay:hover { color: var(--primary); }
+.craft-replay:active svg { transform: rotate(-30deg); }
+.craft-replay svg { transition: transform 180ms ease; }
+
+.craft-canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 12rem;
+    overflow: hidden;
+    border-block: 1px solid rgb(241 244 242 / 7%);
+    background-color: #141a1c;
+    background-image:
+        linear-gradient(rgb(184 201 165 / 4%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(184 201 165 / 4%) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: center;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.craft-canvas:active { cursor: grabbing; }
+.craft-canvas:focus-visible { z-index: 1; outline-offset: -4px; }
+
+.craft-canvas-axis {
+    position: absolute;
+    pointer-events: none;
+    background: rgb(184 201 165 / 11%);
+}
+
+.craft-canvas-axis-x { top: 50%; right: 0; left: 0; height: 1px; }
+.craft-canvas-axis-y { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+.craft-target,
+.craft-puck {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.craft-target {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.75rem;
+    margin-left: -0.75rem;
+    border: 1px solid rgb(184 201 165 / 65%);
+    border-radius: 50%;
+}
+
+.craft-target::before,
+.craft-target::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    content: '';
+    background: var(--primary);
+    transform: translate(-50%, -50%);
+}
+
+.craft-target::before { width: 7px; height: 1px; }
+.craft-target::after { width: 1px; height: 7px; }
+
+.craft-puck {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-top: -1.75rem;
+    margin-left: -1.75rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 0.9rem;
+    background: var(--primary);
+    color: var(--background);
+    box-shadow: 0 5px 0 -1px #5a6c52, 0 14px 32px rgb(0 0 0 / 24%);
+}
+
+.craft-canvas-label {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.75rem;
+    color: var(--muted-foreground);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.59rem;
+    pointer-events: none;
+}
+
+.craft-canvas-help {
+    padding: 0.75rem 1.75rem 0;
+    color: var(--muted-foreground);
+    font-size: 0.72rem;
+    line-height: 1.6;
+}
+
+.craft-help-touch { display: none; }
+
+@media (pointer: coarse) {
+    .craft-help-pointer { display: none; }
+    .craft-help-touch { display: inline; }
+}
+
+.craft-study-settings { padding: 1rem 1.75rem; }
+.craft-presets { min-width: 0; padding: 0; border: 0; }
+.craft-presets legend { margin-bottom: 0.65rem; color: var(--foreground); font-size: 0.74rem; }
+
+.craft-preset-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+
+.craft-preset-options button {
+    min-height: 2.75rem;
+    padding: 0.5rem;
+    border: 1px solid rgb(241 244 242 / 10%);
+    border-radius: 0.45rem;
+    background: rgb(241 244 242 / 2%);
+    color: var(--muted-foreground);
+    font-size: 0.72rem;
+    transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.craft-preset-options button:hover { border-color: rgb(184 201 165 / 40%); color: var(--foreground); }
+
+.craft-preset-options button[aria-pressed='true'] {
+    border-color: rgb(184 201 165 / 42%);
+    background: rgb(184 201 165 / 10%);
+    color: var(--primary);
+}
+
+.craft-parameters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.craft-parameter { min-width: 0; }
+
+.craft-parameter label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.7rem;
+}
+
+.craft-parameter output {
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.craft-parameter input {
+    width: 100%;
+    height: 2.25rem;
+    margin: 0;
+    accent-color: var(--primary);
+    background: transparent;
+    cursor: pointer;
+}
+
+.craft-code {
+    padding: 1rem 1.75rem 1.15rem;
+    border-top: 1px solid rgb(241 244 242 / 8%);
+    background: #0d1113;
+}
+
+.craft-code-label { margin-bottom: 0.65rem; }
+
+.craft-code pre {
+    overflow-x: auto;
+    color: #c5ceca;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.61rem, 0.9vw, 0.71rem);
+    line-height: 1.75;
+    tab-size: 2;
+}
+
+.craft-code-muted { color: var(--muted-foreground); }
+.craft-code-function { color: var(--foreground); }
+.craft-code-value { color: var(--primary); }
+
+@media (max-width: 1023px) {
+    .skills-layout { gap: 2.5rem; }
+    .skills-capability { grid-template-columns: 1fr; gap: 0.2rem; }
+    .craft-study-header,
+    .craft-study-settings,
+    .craft-code,
+    .craft-canvas-help { padding-inline: 1.25rem; }
+}
+
+@media (max-width: 959px) {
+    .skills-layout { grid-template-columns: 1fr; gap: 2.75rem; }
+    .skills-heading { font-size: clamp(2.4rem, 7.5vw, 3.6rem); }
+    .skills-section-label { margin-bottom: 1.35rem; }
+    .skills-capabilities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2rem; }
+    .craft-canvas { height: 13rem; }
+    .craft-code pre { font-size: 0.7rem; }
+}
+
+@media (max-width: 379px) {
+    .skills-capabilities { grid-template-columns: 1fr; }
+    .craft-parameters { gap: 1rem; }
+    .craft-study-header,
+    .craft-study-settings,
+    .craft-code,
+    .craft-canvas-help { padding-inline: 1rem; }
+    .craft-code pre { font-size: 0.62rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .craft-replay svg,
+    .craft-preset-options button { transition: none; }
+}

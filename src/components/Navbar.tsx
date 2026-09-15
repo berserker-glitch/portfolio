@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Command, Menu, X } from 'lucide-react'
+import './Navigation.css'
 
 const navigationItems = [
-    { href: '#projects', label: 'Work' },
-    { href: '#skills', label: 'Skills' },
-    { href: '#footer', label: 'Contact' },
+    { href: '#projects', label: 'Work', number: '01' },
+    { href: '#skills', label: 'Craft', number: '02' },
+    { href: '#footer', label: 'Contact', number: '03' },
 ]
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false)
-    const [scrollProgress, setScrollProgress] = useState(0)
+    const [activeSection, setActiveSection] = useState('')
     const [menuOpen, setMenuOpen] = useState(false)
+    const navRef = useRef<HTMLElement>(null)
+    const menuButtonRef = useRef<HTMLButtonElement>(null)
+    const mobileMenuRef = useRef<HTMLDivElement>(null)
+    const progressRef = useRef<HTMLDivElement>(null)
     const [shortcut] = useState(() => (
         typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
             ? '⌘ K'
@@ -19,137 +23,149 @@ export default function Navbar() {
     ))
 
     useEffect(() => {
-        const updateScrollState = () => {
-            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
-            const progress = scrollableHeight > 0
-                ? (window.scrollY / scrollableHeight) * 100
-                : 0
-
-            setScrolled(window.scrollY > 50)
-            setScrollProgress(Math.min(100, Math.max(0, progress)))
+        let frame = 0
+        const updateScroll = () => {
+            const distance = document.documentElement.scrollHeight - window.innerHeight
+            const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0
+            if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`
+            setScrolled(window.scrollY > 24)
+            frame = 0
+        }
+        const requestUpdate = () => {
+            if (!frame) frame = window.requestAnimationFrame(updateScroll)
         }
 
-        let frame: number | null = null
-        const handleScroll = () => {
-            if (frame !== null) return
-
-            frame = requestAnimationFrame(() => {
-                updateScrollState()
-                frame = null
-            })
-        }
-
-        updateScrollState()
-        window.addEventListener('scroll', handleScroll, { passive: true })
-        window.addEventListener('resize', handleScroll)
+        updateScroll()
+        window.addEventListener('scroll', requestUpdate, { passive: true })
+        window.addEventListener('resize', requestUpdate)
+        const resizeObserver = new ResizeObserver(requestUpdate)
+        resizeObserver.observe(document.body)
 
         return () => {
-            window.removeEventListener('scroll', handleScroll)
-            window.removeEventListener('resize', handleScroll)
-            if (frame !== null) cancelAnimationFrame(frame)
+            window.removeEventListener('scroll', requestUpdate)
+            window.removeEventListener('resize', requestUpdate)
+            resizeObserver.disconnect()
+            window.cancelAnimationFrame(frame)
         }
     }, [])
 
-    const closeMenu = () => setMenuOpen(false)
+    useEffect(() => {
+        const visibleSections = new Set<string>()
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) visibleSections.add(entry.target.id)
+                else visibleSections.delete(entry.target.id)
+            })
+            const active = navigationItems.find((item) => visibleSections.has(item.href.slice(1)))
+            setActiveSection(active?.href ?? '')
+        }, { rootMargin: '-20% 0px -35% 0px' })
 
-    const openCommandPalette = () => {
-        window.dispatchEvent(new Event('open-command-palette'))
-    }
+        navigationItems.forEach(({ href }) => {
+            const section = document.getElementById(href.slice(1))
+            if (section) observer.observe(section)
+        })
+
+        return () => observer.disconnect()
+    }, [])
+
+    useEffect(() => {
+        const breakpoint = window.matchMedia('(min-width: 768px)')
+        const handleResize = () => {
+            if (breakpoint.matches) setMenuOpen(false)
+        }
+        breakpoint.addEventListener('change', handleResize)
+        return () => breakpoint.removeEventListener('change', handleResize)
+    }, [])
+
+    useEffect(() => {
+        if (!menuOpen) return
+        const frame = window.requestAnimationFrame(() => {
+            mobileMenuRef.current?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true })
+        })
+        const dismissOnEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            setMenuOpen(false)
+            menuButtonRef.current?.focus({ preventScroll: true })
+        }
+        const dismissOutside = (event: PointerEvent) => {
+            if (event.target instanceof Node && !navRef.current?.contains(event.target)) setMenuOpen(false)
+        }
+
+        document.addEventListener('keydown', dismissOnEscape)
+        document.addEventListener('pointerdown', dismissOutside)
+        return () => {
+            window.cancelAnimationFrame(frame)
+            document.removeEventListener('keydown', dismissOnEscape)
+            document.removeEventListener('pointerdown', dismissOutside)
+        }
+    }, [menuOpen])
 
     return (
-        <>
-            <div aria-hidden="true" className="fixed left-0 right-0 top-0 z-50 h-px bg-white/10">
-                <div
-                    className="h-full origin-left bg-primary transition-[width] duration-150 ease-out"
-                    style={{ width: `${scrollProgress}%` }}
-                />
-            </div>
-
+        <header className="nav-header" data-scrolled={scrolled || menuOpen}>
+            <div className="nav-progress" aria-hidden="true"><div ref={progressRef} /></div>
             <nav
+                ref={navRef}
+                className="nav-shell"
                 aria-label="Primary navigation"
-                className={cn(
-                    'fixed left-4 right-4 top-4 z-40 flex flex-wrap items-center justify-between gap-x-6 border px-4 py-3 font-mono text-sm transition-[background-color,box-shadow,transform,border-radius] duration-500 md:left-1/2 md:right-auto md:w-auto md:-translate-x-1/2 md:justify-normal md:px-6',
-                    menuOpen
-                        ? 'rounded-2xl border-white/10 bg-background/95 shadow-[0_8px_32px_rgba(7,12,12,0.45)] backdrop-blur-xl'
-                        : scrolled
-                            ? 'rounded-full border-white/10 bg-background/75 shadow-[0_8px_32px_rgba(7,12,12,0.45)] backdrop-blur-xl'
-                            : 'rounded-full border-transparent bg-transparent md:scale-105',
-                )}
+                onBlur={(event) => {
+                    if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+                        setMenuOpen(false)
+                    }
+                }}
             >
-                <a
-                    href="#main-content"
-                    onClick={closeMenu}
-                    className="group flex items-center gap-2 font-bold tracking-tight text-foreground transition-colors hover:text-primary"
-                    aria-label="Yasser Mbarek, home"
-                >
-                    <span>Y.MBRK</span>
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                <a href="#main-content" className="nav-identity" aria-label="Yasser Mbarek, home" onClick={() => setMenuOpen(false)}>
+                    <span className="nav-name">Yasser Mbarek</span>
                 </a>
 
-                <div className="hidden items-center gap-8 text-muted-foreground md:flex">
+                <div className="nav-links">
                     {navigationItems.map((item) => (
-                        <a
-                            key={item.href}
-                            href={item.href}
-                            className="group relative transition-colors hover:text-foreground"
-                        >
-                            {item.label}
-                            <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+                        <a key={item.href} href={item.href} className="nav-link" aria-current={activeSection === item.href ? 'location' : undefined}>
+                            {item.label}<span aria-hidden="true" />
                         </a>
                     ))}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="nav-actions">
                     <button
                         type="button"
+                        className="nav-command"
                         aria-label="Open command palette"
-                        className="hidden items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground sm:flex"
-                        onClick={openCommandPalette}
+                        aria-keyshortcuts="Control+k Meta+k"
+                        onClick={() => {
+                            setMenuOpen(false)
+                            window.dispatchEvent(new Event('open-command-palette'))
+                        }}
                     >
-                        <span className="opacity-60">{shortcut}</span>
+                        <Command size={16} aria-hidden="true" />
+                        <kbd>{shortcut}</kbd>
                     </button>
-
-                    <a
-                        href="#footer"
-                        onClick={closeMenu}
-                        className="magnetic-target inline-flex items-center rounded-full bg-foreground px-4 py-2 font-bold text-background transition-all hover:scale-105 active:scale-95 sm:px-5"
-                    >
-                        <span>Let's talk</span>
+                    <a href="#footer" className="nav-contact" onClick={() => setMenuOpen(false)}>
+                        Get in touch <ArrowUpRight size={15} aria-hidden="true" />
                     </a>
-
                     <button
+                        ref={menuButtonRef}
                         type="button"
                         aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                         aria-expanded={menuOpen}
                         aria-controls="mobile-navigation"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-foreground transition-colors hover:bg-white/10 md:hidden"
-                        onClick={() => setMenuOpen((open) => !open)}
+                        className="nav-menu-toggle"
+                        onClick={() => setMenuOpen((current) => !current)}
                     >
-                        {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                        {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
                     </button>
                 </div>
 
-                <div
-                    id="mobile-navigation"
-                    className={cn(
-                        'basis-full overflow-hidden transition-[max-height,opacity,padding] duration-300 md:hidden',
-                        menuOpen ? 'max-h-60 border-t border-white/10 pt-3 opacity-100' : 'pointer-events-none max-h-0 opacity-0',
-                    )}
-                >
-                    <div className="flex flex-col gap-1">
-                        {navigationItems.map((item) => (
-                            <a
-                                key={item.href}
-                                href={item.href}
-                                onClick={closeMenu}
-                                className="rounded-lg px-3 py-2.5 text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
-                    </div>
+                <div ref={mobileMenuRef} id="mobile-navigation" className="nav-mobile" data-open={menuOpen} inert={!menuOpen} aria-hidden={!menuOpen}>
+                    {navigationItems.map((item) => (
+                        <a key={item.href} href={item.href} aria-current={activeSection === item.href ? 'location' : undefined} onClick={() => setMenuOpen(false)}>
+                            <span className="nav-mobile-number">{item.number}</span>
+                            {item.label}
+                            <ArrowUpRight size={21} aria-hidden="true" />
+                        </a>
+                    ))}
                 </div>
             </nav>
-        </>
+        </header>
     )
 }

@@ -17,5 +17,16 @@ export default defineConfig({
   preview: {
     host: true, // Fixed 502 Bad Gateway on deployment
     port: 3000,
-  }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'animation-vendor': ['gsap', 'framer-motion'],
+          'command-vendor': ['cmdk'],
+          'icon-vendor': ['lucide-react'],
+        },
+      },
+    },
+  },
 })

@@ -9,9 +9,9 @@ export default {
             colors: {
                 background: '#0B0D0F',
                 foreground: '#F1F4F2',
-                primary: '#9BAF9F',
+                primary: '#B8C9A5',
                 muted: '#171B1C',
-                'muted-foreground': '#98A19D',
+                'muted-foreground': '#A0A9A4',
             },
             fontFamily: {
                 sans: ['Space Grotesk', 'sans-serif'],

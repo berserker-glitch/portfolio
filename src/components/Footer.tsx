@@ -1,63 +1,91 @@
-import { ArrowUpRight, Github, Mail } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, ArrowUpRight, Check, Copy, Github } from 'lucide-react'
+import './Footer.css'
 
-const githubUrl = 'https://github.com/berserker-glitch'
-const emailUrl = 'mailto:yassermbarek25@gmail.com'
+const email = 'yassermbarek25@gmail.com'
 
 export default function Footer() {
-    const currentYear = new Date().getFullYear()
+    const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+    const emailRef = useRef<HTMLAnchorElement>(null)
+    const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const mounted = useRef(false)
+
+    useEffect(() => {
+        mounted.current = true
+        return () => {
+            mounted.current = false
+            if (resetTimer.current) clearTimeout(resetTimer.current)
+        }
+    }, [])
+
+    const copyEmail = async () => {
+        if (resetTimer.current) clearTimeout(resetTimer.current)
+        let copied = false
+
+        if (navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(email)
+                copied = true
+            } catch {
+                // Older browsers and denied clipboard permissions use the selection fallback below.
+            }
+        }
+
+        if (!mounted.current) return
+        if (!copied && emailRef.current) {
+            const selection = window.getSelection()
+            const range = document.createRange()
+            range.selectNodeContents(emailRef.current)
+            selection?.removeAllRanges()
+            selection?.addRange(range)
+            try {
+                copied = document.execCommand('copy')
+            } catch {
+                copied = false
+            }
+            if (copied) selection?.removeAllRanges()
+        }
+
+        setCopyStatus(copied ? 'copied' : 'error')
+        resetTimer.current = setTimeout(() => setCopyStatus('idle'), copied ? 3500 : 7000)
+    }
 
     return (
-        <footer
-            id="footer"
-            aria-labelledby="footer-title"
-            className="relative mt-32 overflow-hidden rounded-t-[3rem] border-t border-white/10 bg-background pb-12 pt-32"
-        >
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+        <footer id="footer" aria-labelledby="footer-title" className="contact-section">
+            <div className="contact-shell">
+                <div className="contact-heading-row">
+                    <span className="contact-eyebrow"><span aria-hidden="true" /> Get in touch</span>
+                    <span className="contact-note">Good work starts with a conversation.</span>
+                </div>
 
-            <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col items-center px-6 md:px-12">
-                <div className="mx-auto mb-24 max-w-4xl text-center">
-                    <h2 id="footer-title" className="mb-8 text-balance font-sans text-5xl font-bold leading-[0.9] tracking-tighter text-foreground md:text-7xl lg:text-[7rem]">
-                        Let's build <br className="hidden md:block" /> something useful.
-                    </h2>
-                    <a
-                        href={emailUrl}
-                        className="magnetic-target group relative inline-flex items-center gap-4 bg-primary px-8 py-4 font-mono text-xl font-bold tracking-widest text-background transition-all duration-300 hover:scale-105 md:text-2xl"
-                    >
-                        Start a project
-                        <ArrowUpRight className="h-6 w-6 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-                        <span className="absolute inset-0 bg-white/20 opacity-0 mix-blend-overlay transition-opacity group-hover:opacity-100" />
+                <div className="contact-main">
+                    <h2 id="footer-title" className="contact-title">Have something<br /><em>in mind?</em></h2>
+                    <a href={`mailto:${email}`} className="contact-cta" aria-label="Get in touch by email">
+                        <ArrowUpRight aria-hidden="true" />
                     </a>
                 </div>
 
-                <div className="flex w-full flex-col items-center justify-between gap-8 border-t border-white/10 pt-12 font-mono text-sm md:flex-row">
-                    <div className="flex flex-col items-center gap-2 md:items-start">
-                        <span className="font-bold tracking-widest text-foreground">YASSER MBAREK</span>
-                        <span className="text-xs text-muted-foreground">© {currentYear} · Built with care.</span>
+                <div className="contact-details">
+                    <p className="contact-copy">A project, a role, or an idea worth exploring.<br />Tell me what you're thinking.</p>
+                    <div className="contact-email-block">
+                        <div className="contact-email-row">
+                            <a ref={emailRef} href={`mailto:${email}`} className="contact-email">{email}</a>
+                            <button type="button" className="contact-copy-button" onClick={copyEmail} aria-label={copyStatus === 'copied' ? 'Email address copied' : 'Copy email address'}>
+                                {copyStatus === 'copied' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+                            </button>
+                        </div>
+                        <p className="contact-copy-status" role="status" aria-live="polite">
+                            {copyStatus === 'copied' ? 'Email address copied.' : copyStatus === 'error' ? 'Copy unavailable. Select the address to copy it manually.' : 'Send an email or copy the address.'}
+                        </p>
                     </div>
+                </div>
 
-                    <nav aria-label="Footer links" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                        <a
-                            href={githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-                        >
-                            <Github className="h-4 w-4" />
-                            GitHub
-                        </a>
-                        <a
-                            href={emailUrl}
-                            className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-                        >
-                            <Mail className="h-4 w-4" />
-                            Email
-                        </a>
-                        <a
-                            href="#main-content"
-                            className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-                        >
-                            Back to top <ArrowUpRight className="h-4 w-4 -rotate-45" />
-                        </a>
+                <div className="contact-bottom">
+                    <a href="#main-content" className="contact-signature">Yasser Mbarek<span>© {new Date().getFullYear()}</span></a>
+                    <span className="contact-colophon">Designed with intent. Built with code.</span>
+                    <nav aria-label="Footer links" className="contact-links">
+                        <a href="https://github.com/berserker-glitch" target="_blank" rel="noopener noreferrer"><Github size={15} aria-hidden="true" /> GitHub <ArrowUpRight size={13} aria-hidden="true" /></a>
+                        <a href="#main-content">Back to top <ArrowUp size={15} aria-hidden="true" /></a>
                     </nav>
                 </div>
             </div>
