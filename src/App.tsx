@@ -1,24 +1,16 @@
-import Navbar from './components/Navbar'
-import CommandPalette from './components/CommandPalette'
-import Hero from './components/Hero'
-import Projects from './components/Projects'
-import SkillsConstellation from './components/SkillsConstellation'
-import Footer from './components/Footer'
+import Hero from './hero/Hero'
+import Projects from './projects/Projects'
+import About from './about/About'
+import Contact from './contact/Contact'
 
-function App() {
+export default function App() {
   return (
-    <>
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <Navbar />
-      <CommandPalette />
-      <main id="main-content" className="page-container" tabIndex={-1}>
-        <Hero />
-        <Projects />
-        <SkillsConstellation />
-      </main>
-      <Footer />
-    </>
+    <main>
+      <a className="skip-link" href="#hero-heading">Skip to introduction</a>
+      <Hero />
+      <Projects />
+      <About />
+      <Contact />
+    </main>
   )
 }
-
-export default App

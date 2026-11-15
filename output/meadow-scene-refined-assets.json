@@ -1,0 +1,26 @@
+[
+  {
+    "id": "foreground-detail",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-f2c14597-b52e-42ec-8423-a4341ab5a477.png",
+    "target": "public\\scene\\foreground-detail.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "mode": "RGBA",
+    "bytes": 1127644,
+    "opaqueRedPixels": 0
+  },
+  {
+    "id": "grass-material",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-c63c8c11-6227-4cd9-bf2c-ee0e141db369.png",
+    "target": "public\\scene\\grass-material.webp",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "bytes": 1052458,
+    "opaqueRedPixels": 0
+  }
+]

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:var(--font-sans);color:var(--foreground)}
+.options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.option{min-width:0;text-align:left;appearance:none;padding:5px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--muted-foreground);font:inherit;cursor:pointer}
+.option[aria-selected="true"]{border-color:var(--primary);color:var(--foreground);box-shadow:0 0 0 1px var(--primary)}
+.option:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.option img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:calc(var(--radius) * .6)}
+.option span{display:block;padding:6px 1px 2px;font-size:11px;line-height:1.3}
+.viewer{margin-top:14px}.hero-image{display:none;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius)}.hero-image.active{display:block}
+.caption{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:10px 0 0;font-size:12px;line-height:1.5}
+.caption strong{font-weight:500}.caption a{color:var(--muted-foreground);text-decoration-thickness:1px;text-underline-offset:3px}
+.note{font-size:11px;line-height:1.5;color:var(--muted-foreground);margin:5px 0 0}
+@media(max-width:480px){.options{gap:4px}.option{padding:3px}.option span{font-size:9px}.caption{display:block}.caption a{display:block;margin-top:3px}}
+</style></head><body>
+<div class="options" role="tablist" aria-label="Choose a hero concept">
+<button class="option" id="tab-1" type="button" role="tab" aria-selected="false" aria-controls="concept-1" tabindex="-1" data-id="1"><img src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/01-interface-margin.png" alt=""><span>1. Interface margin</span></button>
+<button class="option" id="tab-2" type="button" role="tab" aria-selected="true" aria-controls="concept-2" tabindex="0" data-id="2"><img src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/02-code-study.png" alt=""><span>2. Code study</span></button>
+<button class="option" id="tab-3" type="button" role="tab" aria-selected="false" aria-controls="concept-3" tabindex="-1" data-id="3"><img src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/03-project-aperture.png" alt=""><span>3. Project aperture</span></button>
+<button class="option" id="tab-4" type="button" role="tab" aria-selected="false" aria-controls="concept-4" tabindex="-1" data-id="4"><img src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/04-component-lab.png" alt=""><span>4. Component lab</span></button>
+<button class="option" id="tab-5" type="button" role="tab" aria-selected="false" aria-controls="concept-5" tabindex="-1" data-id="5"><img src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/05-inline-studio.png" alt=""><span>5. Inline studio</span></button>
+</div>
+<div class="viewer">
+<img class="hero-image" id="concept-1" role="tabpanel" aria-labelledby="tab-1" src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/01-interface-margin.png" alt="Interface margin, a minimal web developer portfolio hero concept for Yasser Mbarek.">
+<img class="hero-image active" id="concept-2" role="tabpanel" aria-labelledby="tab-2" src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/02-code-study.png" alt="Code study, a minimal web developer portfolio hero concept for Yasser Mbarek.">
+<img class="hero-image" id="concept-3" role="tabpanel" aria-labelledby="tab-3" src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/03-project-aperture.png" alt="Project aperture, a minimal web developer portfolio hero concept for Yasser Mbarek.">
+<img class="hero-image" id="concept-4" role="tabpanel" aria-labelledby="tab-4" src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/04-component-lab.png" alt="Component lab, a minimal web developer portfolio hero concept for Yasser Mbarek.">
+<img class="hero-image" id="concept-5" role="tabpanel" aria-labelledby="tab-5" src="C:/Users/Mypc/Programmes/portfolio/output/hero-concepts-2026-11-15/05-inline-studio.png" alt="Inline studio, a minimal web developer portfolio hero concept for Yasser Mbarek.">
+</div>
+<p class="caption"><strong id="selected-name">2. Code study</strong><a id="font-link" href="https://pangrampangram.com/products/neue-machina" target="_blank" rel="noopener">Font direction: PP Neue Machina Light</a></p>
+<p class="note">Generated design concepts. Typography is an image approximation of the linked font direction.</p>
+<script>
+const data=[{"id":1,"name":"Interface margin","font":"PP Fraktion Sans Light","fontUrl":"https://pangrampangram.com/products/fraktion"},{"id":2,"name":"Code study","font":"PP Neue Machina Light","fontUrl":"https://pangrampangram.com/products/neue-machina"},{"id":3,"name":"Project aperture","font":"PP Right Grotesk Spatial Light","fontUrl":"https://pangrampangram.com/products/right-grotesk"},{"id":4,"name":"Component lab","font":"PP Monument Extended Light","fontUrl":"https://pangrampangram.com/products/monument"},{"id":5,"name":"Inline studio","font":"PP Mori Book","fontUrl":"https://pangrampangram.com/products/mori"}];
+const tabs=[...document.querySelectorAll('.option')];
+function select(id){const item=data.find(x=>x.id===id);tabs.forEach(b=>{const active=Number(b.dataset.id)===id;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});document.querySelectorAll('.hero-image').forEach(im=>im.classList.toggle('active',im.id==='concept-'+id));document.getElementById('selected-name').textContent=id+'. '+item.name;const link=document.getElementById('font-link');link.textContent='Font direction: '+item.font;link.href=item.fontUrl;}
+tabs.forEach((b,i)=>{b.addEventListener('click',()=>select(Number(b.dataset.id)));b.addEventListener('keydown',e=>{let j=i;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();select(Number(tabs[j].dataset.id));tabs[j].focus()})});
+</script></body></html>
