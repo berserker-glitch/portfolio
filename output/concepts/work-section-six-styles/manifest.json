@@ -1,0 +1,56 @@
+[
+  {
+    "number": 1,
+    "name": "Cinematic forest",
+    "slug": "01-cinematic-forest",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-7c66f353-784b-4a44-934b-7a497f1336e0.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/01-cinematic-forest.png",
+    "width": 724,
+    "height": 2172
+  },
+  {
+    "number": 2,
+    "name": "Pale sage",
+    "slug": "02-pale-sage",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-3d9b21d2-6dfa-42aa-bd60-ffdb7eb300da.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/02-pale-sage.png",
+    "width": 724,
+    "height": 2172
+  },
+  {
+    "number": 3,
+    "name": "Graphic developer",
+    "slug": "03-graphic-developer",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-cb58be99-ee3d-4f53-a9c3-9677b0f25c47.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/03-graphic-developer.png",
+    "width": 724,
+    "height": 2172
+  },
+  {
+    "number": 4,
+    "name": "Frosted meadow",
+    "slug": "04-frosted-meadow",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-d92d678a-a663-40da-be6c-ccff9e9d29e8.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/04-frosted-meadow.png",
+    "width": 724,
+    "height": 2172
+  },
+  {
+    "number": 5,
+    "name": "Contemporary art book",
+    "slug": "05-contemporary-art-book",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-57f46693-46ba-4f15-98b5-1feed3941d45.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/05-contemporary-art-book.png",
+    "width": 724,
+    "height": 2172
+  },
+  {
+    "number": 6,
+    "name": "Tonal chapters",
+    "slug": "06-tonal-chapters",
+    "source": "C:\\Users\\Mypc\\.codex\\generated_images\\01a1dfae-53a0-7e80-873d-840d2c7804b1\\exec-96f7c323-cee1-47d7-97e7-18acdefd138c.png",
+    "path": "C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/06-tonal-chapters.png",
+    "width": 724,
+    "height": 2172
+  }
+]

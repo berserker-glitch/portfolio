@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+html,body{margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground)}
+.style-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.style-button{font:inherit;font-size:12px;line-height:1.4;padding:9px 11px;min-height:36px;border:1px solid var(--border);border-radius:var(--radius);background:var(--secondary);color:var(--foreground);cursor:pointer}
+.style-button[aria-selected="true"]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.style-button:hover{box-shadow:inset 0 0 0 1px var(--ring)}
+.style-button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+[hidden]{display:none!important}
+.style-panel{margin:0;min-width:0}
+img{display:block;width:100%;height:auto}
+</style></head><body><main><nav class="style-tabs" role="tablist" aria-label="Choose a full-length work section style"><button type="button" class="style-button" role="tab" aria-selected="true" aria-controls="style-1" id="tab-1" tabindex="0">1. Cinematic forest</button>
+<button type="button" class="style-button" role="tab" aria-selected="false" aria-controls="style-2" id="tab-2" tabindex="-1">2. Pale sage</button>
+<button type="button" class="style-button" role="tab" aria-selected="false" aria-controls="style-3" id="tab-3" tabindex="-1">3. Graphic developer</button>
+<button type="button" class="style-button" role="tab" aria-selected="false" aria-controls="style-4" id="tab-4" tabindex="-1">4. Frosted meadow</button>
+<button type="button" class="style-button" role="tab" aria-selected="false" aria-controls="style-5" id="tab-5" tabindex="-1">5. Contemporary art book</button>
+<button type="button" class="style-button" role="tab" aria-selected="false" aria-controls="style-6" id="tab-6" tabindex="-1">6. Tonal chapters</button></nav><section class="style-panel" role="tabpanel" id="style-1" aria-labelledby="tab-1"><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/01-cinematic-forest.png" width="724" height="2172" alt="Cinematic forest: a full-length work section with five spacious expanded project chapters and empty preview areas."></section>
+<section class="style-panel" role="tabpanel" id="style-2" aria-labelledby="tab-2" hidden><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/02-pale-sage.png" width="724" height="2172" alt="Pale sage: a full-length work section with five spacious expanded project chapters and empty preview areas."></section>
+<section class="style-panel" role="tabpanel" id="style-3" aria-labelledby="tab-3" hidden><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/03-graphic-developer.png" width="724" height="2172" alt="Graphic developer: a full-length work section with five spacious expanded project chapters and empty preview areas."></section>
+<section class="style-panel" role="tabpanel" id="style-4" aria-labelledby="tab-4" hidden><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/04-frosted-meadow.png" width="724" height="2172" alt="Frosted meadow: a full-length work section with five spacious expanded project chapters and empty preview areas."></section>
+<section class="style-panel" role="tabpanel" id="style-5" aria-labelledby="tab-5" hidden><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/05-contemporary-art-book.png" width="724" height="2172" alt="Contemporary art book: a full-length work section with five spacious expanded project chapters and empty preview areas."></section>
+<section class="style-panel" role="tabpanel" id="style-6" aria-labelledby="tab-6" hidden><img src="C:/Users/Mypc/Programmes/portfolio/output/concepts/work-section-six-styles/06-tonal-chapters.png" width="724" height="2172" alt="Tonal chapters: a full-length work section with five spacious expanded project chapters and empty preview areas."></section></main><script>
+const tabs=[...document.querySelectorAll('.style-button')];
+function selectStyle(tab){
+ for(const item of tabs){
+  const selected=item===tab;
+  item.setAttribute('aria-selected',String(selected));
+  item.tabIndex=selected?0:-1;
+  document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;
+ }
+}
+tabs.forEach((tab,index)=>{
+ tab.addEventListener('click',()=>selectStyle(tab));
+ tab.addEventListener('keydown',event=>{
+  let target;
+  if(event.key==='ArrowRight')target=tabs[(index+1)%tabs.length];
+  if(event.key==='ArrowLeft')target=tabs[(index+tabs.length-1)%tabs.length];
+  if(event.key==='Home')target=tabs[0];
+  if(event.key==='End')target=tabs[tabs.length-1];
+  if(target){event.preventDefault();selectStyle(target);target.focus();}
+ });
+});
+</script></body></html>
