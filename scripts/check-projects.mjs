@@ -71,7 +71,7 @@ async function check(configuration) {
         projectPreviews: cards.map(card => {
           const preview = card.querySelector('svg.project-preview')
           const image = preview?.querySelector('image')
-          return preview?.getAttribute('viewBox') === '0 0 1120 720'
+          return preview?.getAttribute('viewBox') === '0 0 1280 800'
             && image?.getAttribute('href')?.startsWith('data:image/webp;base64,')
         }),
         mainLandmarks: document.querySelectorAll('main').length,
@@ -138,8 +138,8 @@ async function check(configuration) {
               const { top, bottom } = preview.getBoundingClientRect()
               const svg = preview.viewBox.baseVal
               const image = preview.querySelector('image').getBBox()
-              return top >= 0 && bottom <= innerHeight + 1 && image.x > 0 && image.y > 0
-                && image.x + image.width > svg.width && image.y + image.height > svg.height
+              return top >= 0 && bottom <= innerHeight + 1 && image.x === 0 && image.y === 0
+                && image.width === svg.width && image.height === svg.height
             })
         })
         stackLayersValid &&= valid

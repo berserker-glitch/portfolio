@@ -139,7 +139,7 @@
 
 .projects-list--stacked .project-content {
   justify-self: end;
-  width: min(100%, calc((100svh - 112px) * 1.5556));
+  width: min(100%, calc((100svh - 112px) * 1.6));
 }
 
 @media (max-width: 767px) {

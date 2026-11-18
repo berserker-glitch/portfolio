@@ -65,24 +65,12 @@ export default function Projects() {
             <div className="project-content">
               <svg
                 className="project-preview"
-                viewBox="0 0 1120 720"
+                viewBox="0 0 1280 800"
                 role="img"
-                aria-label={`${project.name} screenshot`}
+                aria-label={`${project.name} project preview`}
                 style={{ backgroundColor: project.previewBackground }}
               >
-                <defs>
-                  <clipPath id={`preview-window-${project.id}`}>
-                    <rect x="118" y="108" width="1120" height="700" rx="28" />
-                  </clipPath>
-                </defs>
-                <image
-                  href={project.preview}
-                  x="118"
-                  y="108"
-                  width="1120"
-                  height="700"
-                  clipPath={`url(#preview-window-${project.id})`}
-                />
+                <image href={project.preview} width="1280" height="800" />
               </svg>
             </div>
           </article>
