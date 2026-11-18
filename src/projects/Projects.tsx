@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { projects } from './projectData'
 import type { Project } from './projectData'
+import { mountProjectStack } from './projectStack'
 import './projects.css'
 
 export default function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (list.current) return mountProjectStack(list.current)
+  }, [])
 
   const closeProject = () => {
     dialog.current?.close()
@@ -29,40 +35,58 @@ export default function Projects() {
     <section className="projects" id="work" aria-labelledby="work-heading" tabIndex={-1}>
       <div className="projects-shell">
         <header className="projects-heading">
-          <div>
-            <h2 id="work-heading">Selected work</h2>
-            <p>Web apps, business websites, and a desktop tool.</p>
-          </div>
-          <span className="projects-count">05 projects</span>
+          <h2 id="work-heading">Selected work</h2>
+          <p>Web apps, business websites, and a desktop tool.</p>
         </header>
+      </div>
 
-        <div className="projects-grid">
-          {projects.map((project, index) => (
-            <article
-              className={`project-card${index === 0 ? ' project-card--featured' : ''}`}
-              data-project={project.id}
-              key={project.id}
-              aria-labelledby={`title-${project.id}`}
-            >
-              <div className="project-preview" data-placeholder="true" aria-hidden="true">
-                <span className="preview-number">{String(index + 1).padStart(2, '0')}</span>
-                <span className="preview-label">Project preview</span>
-              </div>
+      <div className="projects-list" ref={list}>
+        {projects.map(project => (
+          <article
+            className="project-card"
+            data-project={project.id}
+            key={project.id}
+            aria-labelledby={`title-${project.id}`}
+          >
+            <div className="project-identity">
+              <p className="project-category">{project.category}</p>
+              <h3 id={`title-${project.id}`}>
+                <button className="project-open" type="button" aria-haspopup="dialog" aria-controls="project-dialog" onClick={() => setSelected(project)}>
+                  <span>{project.name}</span><span className="project-open-arrow" aria-hidden="true">↗</span>
+                </button>
+              </h3>
               <div className="project-caption">
-                <p className="project-category">{project.category}</p>
-                <h3 id={`title-${project.id}`}>
-                  <button className="project-open" type="button" aria-haspopup="dialog" aria-controls="project-dialog" onClick={() => setSelected(project)}>
-                    <span>{project.name}</span><span className="project-open-arrow" aria-hidden="true">↗</span>
-                  </button>
-                </h3>
                 <p className="project-description">{project.description}</p>
                 <ul className="project-stack" aria-label={`${project.name} technologies`}>
                   {project.stack.map(technology => <li key={technology}>{technology}</li>)}
                 </ul>
               </div>
-            </article>
-          ))}
-        </div>
+            </div>
+            <div className="project-content">
+              <svg
+                className="project-preview"
+                viewBox="0 0 1120 720"
+                role="img"
+                aria-label={`${project.name} screenshot`}
+                style={{ backgroundColor: project.previewBackground }}
+              >
+                <defs>
+                  <clipPath id={`preview-window-${project.id}`}>
+                    <rect x="118" y="108" width="1120" height="700" rx="28" />
+                  </clipPath>
+                </defs>
+                <image
+                  href={project.preview}
+                  x="118"
+                  y="108"
+                  width="1120"
+                  height="700"
+                  clipPath={`url(#preview-window-${project.id})`}
+                />
+              </svg>
+            </div>
+          </article>
+        ))}
       </div>
 
       <dialog

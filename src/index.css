@@ -17,7 +17,7 @@
 :root {
   font-family: 'Onest', sans-serif;
   color: #f3f1dc;
-  background: #26321f;
+  background: #1c2b14;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -25,7 +25,7 @@
   --ivory: #f3f1dc;
   --lime: #d5e861;
   --forest: #153b30;
-  --work-ground: #26321f;
+  --work-ground: #1c2b14;
   --gutter: clamp(24px, 6.5vw, 144px);
   --font-display: 'Basteleur Moonlight', 'Onest', sans-serif;
 }

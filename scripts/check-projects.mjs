@@ -14,6 +14,7 @@ const browser = await chromium.launch({
 })
 const cases = [
   { name: 'projects-desktop', width: 1440, height: 900 },
+  { name: 'projects-wide', width: 1828, height: 829 },
   { name: 'projects-tablet', width: 900, height: 1024 },
   { name: 'projects-phone', width: 390, height: 844 },
   { name: 'projects-small-phone', width: 320, height: 568 },
@@ -57,27 +58,33 @@ async function check(configuration) {
       const cards = [...work.querySelectorAll('.project-card')]
       const bounds = cards.map(card => card.getBoundingClientRect())
       const clientWidth = document.documentElement.clientWidth
-      const sections = [...document.querySelectorAll('main > section')]
+      const sections = [...document.querySelectorAll('main section')]
       const sectionBounds = sections.map(section => section.getBoundingClientRect())
+      const workSurface = work.closest('.work-and-about')
+      const workOverlap = -parseFloat(getComputedStyle(work).scrollMarginTop)
       const about = document.getElementById('about')
       const contact = document.getElementById('contact')
-      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .contact-shell, .contact-email, .contact-email > span, .contact-footer nav')].map(element => element.getBoundingClientRect())
+      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .contact-shell, .contact-email, .contact-copy button, .back-to-top')].map(element => element.getBoundingClientRect())
       return {
+        stacked: Boolean(work.querySelector('.projects-list--stacked')),
         titles: cards.map(card => card.querySelector('h3').textContent.replace('↗', '').trim()),
-        placeholders: work.querySelectorAll('[data-placeholder="true"]').length,
-        projectImages: work.querySelectorAll('img, picture, canvas, svg, image').length,
+        projectPreviews: cards.map(card => {
+          const preview = card.querySelector('svg.project-preview')
+          const image = preview?.querySelector('image')
+          return preview?.getAttribute('viewBox') === '0 0 1120 720'
+            && image?.getAttribute('href')?.startsWith('data:image/webp;base64,')
+        }),
         mainLandmarks: document.querySelectorAll('main').length,
         overflow: document.documentElement.scrollWidth > clientWidth,
         cardsFit: bounds.every(box => box.left >= 0 && box.right <= clientWidth + 1),
         cardsOverlap: bounds.some((box, index) => bounds.slice(index + 1).some(other => box.left < other.right - 1 && box.right > other.left + 1 && box.top < other.bottom - 1 && box.bottom > other.top + 1)),
-        continuousBoundary: Math.abs(document.querySelector('.hero').getBoundingClientRect().bottom - work.getBoundingClientRect().top) <= 1,
-        transitionColor: getComputedStyle(work).backgroundColor,
+        continuousBoundary: Math.abs(document.querySelector('.hero').getBoundingClientRect().bottom - work.getBoundingClientRect().top - workOverlap) <= 1,
         modalIDs: cards.map(card => card.dataset.project),
         sectionOrder: sections.map(section => section.id),
-        sectionsTouch: sectionBounds.every((box, index) => index === 0 || Math.abs(box.top - sectionBounds[index - 1].bottom) <= 1),
+        sectionsTouch: sectionBounds.every((box, index) => index <= 1 || Math.abs(box.top - sectionBounds[index - 1].bottom) <= 1),
         sectionContentFits: contentBounds.every(box => box.left >= 0 && box.right <= clientWidth + 1),
-        consistentAboutColor: getComputedStyle(about).backgroundColor === getComputedStyle(work).backgroundColor,
-        distinctContactColor: getComputedStyle(contact).backgroundColor !== getComputedStyle(about).backgroundColor,
+        continuousWorkBackground: Boolean(workSurface?.contains(about) && workSurface.contains(contact) && workSurface.querySelector('.work-atmosphere')),
+        sharedContactColor: getComputedStyle(contact).backgroundColor === getComputedStyle(about).backgroundColor,
         emailDestination: contact.querySelector('.contact-email').getAttribute('href'),
         githubDestination: contact.querySelector('.contact-footer a').getAttribute('href'),
         displayFontLoaded: document.fonts.check('32px "Basteleur Moonlight"'),
@@ -87,15 +94,62 @@ async function check(configuration) {
     })
     await page.locator('.hero-work-link').click()
     await page.waitForFunction(() => {
-      const top = document.getElementById('work').getBoundingClientRect().top
-      return top >= -1 && top <= 35
+      const work = document.getElementById('work')
+      const margin = parseFloat(getComputedStyle(work).scrollMarginTop) || 0
+      return Math.abs(work.getBoundingClientRect().top - margin) <= 2
     })
     const anchorWorks = new URL(page.url()).hash === '#work'
     await page.screenshot({ path: path.join(directory, `${configuration.name}-section.png`) })
 
+    async function showProject(index) {
+      if (!layout.stacked) return
+      await page.evaluate(({ index, total }) => {
+        const list = document.querySelector('.projects-list--stacked')
+        const spacer = list.parentElement
+        const inset = Math.max(24, Math.floor((innerHeight - list.offsetHeight) / 2))
+        const start = window.scrollY + spacer.getBoundingClientRect().top - inset
+        const distance = spacer.offsetHeight - list.offsetHeight
+        window.scrollTo({ top: Math.ceil(start + distance * index / (total - 1)), behavior: 'instant' })
+      }, { index, total: layout.modalIDs.length })
+    }
+
+    let stackLayersValid = true
+    if (layout.stacked) {
+      const last = layout.modalIDs.length - 1
+      for (const step of [0, last - 0.36, 2.9, last, 0.5, 0]) {
+        await showProject(step)
+        await page.waitForFunction(() => {
+          const list = document.querySelector('.projects-list--stacked')
+          const inset = Math.max(24, Math.floor((innerHeight - list.offsetHeight) / 2))
+          return Math.abs(list.getBoundingClientRect().top - inset) <= 2
+        })
+        const valid = await page.evaluate(() => {
+          const list = document.querySelector('.projects-list--stacked')
+          const slides = [...list.querySelectorAll('[data-project-slide]')]
+          const bounds = slides.map(slide => slide.getBoundingClientRect())
+          const stage = list.getBoundingClientRect()
+          const left = stage.left + parseFloat(getComputedStyle(list).paddingLeft)
+          const slidesSideways = bounds.length === 2
+            ? bounds[0].left < left && bounds[1].left > left && bounds[1].left - bounds[0].right >= 55
+            : bounds.length === 1 && Math.abs(bounds[0].left - left) <= 1
+          return slidesSideways && stage.left <= 1 && stage.right >= document.documentElement.clientWidth - 1
+            && slides.every(slide => {
+              const preview = slide.querySelector('.project-preview')
+              const { top, bottom } = preview.getBoundingClientRect()
+              const svg = preview.viewBox.baseVal
+              const image = preview.querySelector('image').getBBox()
+              return top >= 0 && bottom <= innerHeight + 1 && image.x > 0 && image.y > 0
+                && image.x + image.width > svg.width && image.y + image.height > svg.height
+            })
+        })
+        stackLayersValid &&= valid
+      }
+    }
+
     const dialogs = []
-    for (const id of layout.modalIDs) {
+    for (const [index, id] of layout.modalIDs.entries()) {
       const trigger = page.locator(`[data-project="${id}"] .project-open`)
+      await showProject(index)
       await trigger.click()
       await page.waitForFunction(() => document.querySelector('#project-dialog')?.open)
       const open = await page.evaluate(() => {
@@ -115,6 +169,7 @@ async function check(configuration) {
       dialogs.push({ ...open, focusReturned: await trigger.evaluate(element => element === document.activeElement) })
     }
     const firstTrigger = page.locator('.project-open').first()
+    await showProject(0)
     await firstTrigger.click()
     await page.locator('.project-dialog-close').click()
     await page.waitForFunction(() => !document.querySelector('#project-dialog').open && document.body.style.overflow !== 'hidden')
@@ -152,8 +207,11 @@ async function check(configuration) {
       }
     }
     await page.keyboard.press('Tab')
+    const githubKeyboardReachable = await page.locator('.contact-github').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
+    await page.keyboard.press('Tab')
     const emailKeyboardReachable = await page.locator('.contact-email').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
     await page.keyboard.press('Tab')
+    const copyKeyboardReachable = await page.locator('.contact-copy button').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
     await page.keyboard.press('Tab')
     const backToTopKeyboardReachable = await page.locator('.back-to-top').evaluate(element => element === document.activeElement)
     await page.keyboard.press('Enter')
@@ -164,17 +222,22 @@ async function check(configuration) {
     await page.waitForFunction(() => window.scrollY === 0)
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     await page.screenshot({ path: path.join(directory, `${configuration.name}-page.png`), fullPage: true })
-    const expected = ['9anon AI', 'Mohibi Maths', 'El Patio Cultural', 'Reservo', 'Screny']
+    const expected = [
+      '9anon AI', 'Mohibi Maths', 'El Patio Cultural', 'Reservo', 'Screny',
+      'Pegasus Ride', 'PushPast', 'Dobe Chat', 'Centre Al-Khawarizmi', 'Tap', 'Tangier Taxi',
+    ]
     const failures = []
     if (JSON.stringify(layout.titles) !== JSON.stringify(expected)) failures.push('project selection')
-    if (layout.placeholders !== 5 || layout.projectImages !== 0) failures.push('placeholder-only requirement')
-    if (layout.mainLandmarks !== 1 || layout.overflow || !layout.cardsFit || layout.cardsOverlap || !layout.continuousBoundary) failures.push('layout')
+    if (layout.projectPreviews.length !== expected.length || layout.projectPreviews.some(preview => !preview)) failures.push('project screenshots')
+    if (layout.mainLandmarks !== 1 || layout.overflow || !layout.cardsFit || (!layout.stacked && layout.cardsOverlap) || !layout.continuousBoundary) failures.push('layout')
+    if (configuration.reduced && layout.stacked) failures.push('reduced motion')
+    if (!stackLayersValid) failures.push('stack layers and screenshot framing')
     if (!anchorWorks || !closeButtonWorks || !backdropWorks || !keyboardFocusTrapped) failures.push('navigation or closing')
     if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsTouch || !layout.sectionContentFits) failures.push('page section layout')
-    if (!layout.consistentAboutColor || !layout.distinctContactColor) failures.push('section color continuity')
+    if (!layout.continuousWorkBackground || !layout.sharedContactColor) failures.push('section color continuity')
     if (!layout.displayFontLoaded || !layout.displayHeadingsUseFont || !layout.desktopDescriptionFits) failures.push('display typography')
     if (layout.emailDestination !== 'mailto:yassermbarek25@gmail.com' || layout.githubDestination !== 'https://github.com/berserker-glitch') failures.push('contact destinations')
-    if (navigation.some(target => !target.hash || !target.focus) || !emailKeyboardReachable || !backToTopKeyboardReachable || !backToTopWorks) failures.push('section navigation or keyboard access')
+    if (navigation.some(target => !target.hash || !target.focus) || !githubKeyboardReachable || !emailKeyboardReachable || !copyKeyboardReachable || !backToTopKeyboardReachable || !backToTopWorks) failures.push('section navigation or keyboard access')
     if (dialogs.some(dialog => !dialog.modal || !dialog.scrollLocked || !dialog.fits || !dialog.focusReturned || dialog.features !== 3)) failures.push('project dialog')
     if (errors.length) failures.push('application exception')
     const report = { viewport: [configuration.width, configuration.height], reducedMotion: !!configuration.reduced, ...layout, anchorWorks, closeButtonWorks, backdropWorks, keyboardFocusTrapped, navigation, emailKeyboardReachable, backToTopKeyboardReachable, backToTopWorks, dialogs, errors, failures }

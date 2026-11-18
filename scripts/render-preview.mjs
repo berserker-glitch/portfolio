@@ -40,7 +40,7 @@ async function inlineAsset(url) {
   return assets.get(url)
 }
 
-const imagePaths = [...new Set(javascript.match(/\/scene\/[a-z-]+\.webp/g) || [])]
+const imagePaths = [...new Set(javascript.match(/\/(?:scene|projects)\/[a-z0-9-]+\.webp/g) || [])]
 for (const imagePath of imagePaths) javascript = javascript.replaceAll(imagePath, await inlineAsset(imagePath))
 const fontPaths = [...new Set(css.match(/\/fonts\/[a-z-]+\.(?:woff2|ttf)/g) || [])]
 for (const fontPath of fontPaths) css = css.replaceAll(fontPath, await inlineAsset(fontPath))
@@ -61,7 +61,9 @@ const motionSetup = `
 const nativeMatchMedia = window.matchMedia.bind(window);
 window.matchMedia = query => {
   const media = nativeMatchMedia(query);
-  if (${Boolean(options['reduced-motion'])} && query.includes('prefers-reduced-motion')) Object.defineProperty(media, 'matches', { value: true });
+  if (${Boolean(options['reduced-motion'])} && query.includes('prefers-reduced-motion')) {
+    Object.defineProperty(media, 'matches', { value: !query.includes('no-preference') });
+  }
   if (${Boolean(options.pointer)} && query.includes('pointer: fine')) Object.defineProperty(media, 'matches', { value: true });
   return media;
 };

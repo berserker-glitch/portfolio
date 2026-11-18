@@ -8,9 +8,12 @@ export default function App() {
     <main>
       <a className="skip-link" href="#hero-heading">Skip to introduction</a>
       <Hero />
-      <Projects />
-      <About />
-      <Contact />
+      <div className="work-and-about">
+        <div className="work-atmosphere" aria-hidden="true" />
+        <Projects />
+        <About />
+        <Contact />
+      </div>
     </main>
   )
 }

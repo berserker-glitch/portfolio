@@ -1,6 +1,5 @@
 .about {
   padding-block: 0 clamp(100px, 10vw, 160px);
-  background: var(--work-ground);
   color: var(--ivory);
   scroll-margin-top: 32px;
 }
