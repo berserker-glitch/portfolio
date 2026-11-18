@@ -19,11 +19,18 @@ const fragmentSource = halftoneCmykFragmentShader
   .replace('float cellsPerSide = mix(400.0, 7.0, pow(u_size, 0.7));', 'float cellsPerSide = u_screenCells;')
   .replaceAll('texture(', 'texture2D(')
   .replaceAll(/\bfragColor\b/g, 'gl_FragColor')
-  .replace(/void\s+main\s*\(\s*\)\s*\{/, 'void renderPaperHalftone() {') + `
+  // A dot spans several pixels. If its ink samples cross the cutout, the
+  // light paper color would show through as a fringe around the grass.
+  .replace('colorMask(uvK, cellCenterK, getBlack(texK)', `
+        coverage = min(coverage, min(min(texC.a, texM.a), min(texY.a, texK.a)));
+        colorMask(uvK, cellCenterK, getBlack(texK)`)
+  .replace(/void\s+main\s*\(\s*\)\s*\{/, 'void renderPaperHalftone(out float coverage) { coverage = 1.0;') + `
 void main() {
-  renderPaperHalftone();
-  vec3 original = texture2D(u_image, v_imageUV).rgb;
-  gl_FragColor = vec4(mix(original, gl_FragColor.rgb, u_halftoneMix), 1.0);
+  float coverage;
+  renderPaperHalftone(coverage);
+  vec4 original = texture2D(u_image, v_imageUV);
+  float inkMix = u_halftoneMix * smoothstep(0.35, 0.95, min(coverage, original.a));
+  gl_FragColor = vec4(mix(original.rgb, gl_FragColor.rgb, inkMix), original.a);
 }
 `
 
@@ -34,7 +41,7 @@ export type CmykPass = {
   dispose: () => void
 }
 
-export function createCmykPass(gl: WebGLRenderingContext): CmykPass {
+export function createCmykPass(gl: WebGLRenderingContext, options: { responsiveSize?: () => readonly [number, number] } = {}): CmykPass {
   if (!gl.getExtension('OES_standard_derivatives')) {
     throw new Error('CMYK halftone requires standard shader derivatives.')
   }
@@ -131,7 +138,8 @@ export function createCmykPass(gl: WebGLRenderingContext): CmykPass {
         // Size the printed dots in CSS pixels, rather than giving a tall phone
         // the same number of large cells as a desktop. Ease the ink strength
         // down on compact screens so the landscape keeps its detail.
-        const viewportAmount = Math.max(0, Math.min(1, (Math.min(cssWidth, cssHeight) - 420) / 480))
+        const [responsiveWidth, responsiveHeight] = options.responsiveSize?.() || [cssWidth, cssHeight]
+        const viewportAmount = Math.max(0, Math.min(1, (Math.min(responsiveWidth, responsiveHeight) - 420) / 480))
         const spacious = viewportAmount * viewportAmount * (3 - 2 * viewportAmount)
         const dotSpacing = 1.8 + spacious * 2.2
         gl.useProgram(program)

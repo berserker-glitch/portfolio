@@ -25,6 +25,7 @@ uniform vec2 u_anchor;
 uniform vec2 u_pointer;
 uniform float u_time;
 uniform float u_motion;
+uniform float u_grassOnly;
 
 ${sceneColorGLSL}
 
@@ -52,7 +53,7 @@ float luminance(vec3 color) {
 
 vec2 coverUV(vec2 uv) {
   float frameAspect = u_resolution.x / u_resolution.y;
-  float imageAspect = 1672.0 / 941.0;
+  float imageAspect = u_grassOnly > 0.5 ? u_textureSize.x / u_textureSize.y : 1672.0 / 941.0;
   vec2 scale = vec2(min(1.0, frameAspect / imageAspect), min(1.0, imageAspect / frameAspect));
   return uv * scale + (1.0 - scale) * u_anchor;
 }
@@ -106,7 +107,7 @@ void main() {
   float microRelief = luminance(material - materialNearby);
   float foreground = smoothstep(0.5, 1.0, uv.y) * smoothstep(0.85, 1.0, grass.a);
   grass.rgb += microRelief * foreground * 0.12;
-  grass.rgb = gradeGrass(grass.rgb);
+  grass.rgb = u_grassOnly > 0.5 ? gradeWorkGrass(grass.rgb) : gradeGrass(grass.rgb);
 
   // Estimate surface normals from image contrast and apply directional light.
   // This is image-relief shading, rather than a geometric terrain simulation.
@@ -127,6 +128,9 @@ void main() {
 
   vec3 color = mix(sky, hills.rgb, hills.a);
   color = mix(color, grass.rgb, grass.a);
+  // The work section renders the same moving, lit grass over its own forest
+  // background. Its source alpha is preserved through the CMYK pass.
+  if (u_grassOnly > 0.5) color = grass.rgb;
 
   // Feathered atmospheric shafts cast from the sun just beyond the left
   // edge. Terrain occludes scattering, so rays do not wash out the grass.
@@ -143,6 +147,6 @@ void main() {
   color = mix(color, vec3(1.0, 0.89, 0.72), scattering);
 
   color += (hash(gl_FragCoord.xy) - 0.5) / 700.0;
-  gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+  gl_FragColor = vec4(clamp(color, 0.0, 1.0), u_grassOnly > 0.5 ? grass.a : 1.0);
 }
 `

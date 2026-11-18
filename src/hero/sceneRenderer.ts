@@ -27,7 +27,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader
 }
 
-function createResources(gl: WebGLRenderingContext): SceneResources {
+function createResources(gl: WebGLRenderingContext, grassOnly: boolean): SceneResources {
   const vertex = compile(gl, gl.VERTEX_SHADER, vertexShader)
   let fragment: WebGLShader | null = null
   let program: WebGLProgram | null = null
@@ -45,6 +45,7 @@ function createResources(gl: WebGLRenderingContext): SceneResources {
       throw new Error(gl.getProgramInfoLog(program) || 'Landscape program linking failed.')
     }
     gl.useProgram(program)
+    gl.uniform1f(gl.getUniformLocation(program, 'u_grassOnly'), grassOnly ? 1 : 0)
     buffer = gl.createBuffer()
     if (!buffer) throw new Error('Could not allocate the landscape surface.')
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
@@ -88,9 +89,11 @@ function createResources(gl: WebGLRenderingContext): SceneResources {
   }
 }
 
-export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElement) {
+export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElement, options: { grassOnly?: boolean; grassSource?: string } = {}) {
+  const grassOnly = options.grassOnly === true
+  const requiredImages = grassOnly ? [2] : [0, 1, 2]
   const gl = canvas.getContext('webgl', {
-    alpha: false,
+    alpha: grassOnly,
     antialias: false,
     depth: false,
     stencil: false,
@@ -125,12 +128,12 @@ export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElem
   let detailReady = false
   let detailStarted = false
   let detailTimer = 0
-  const imageSources = ['/scene/sky.webp', '/scene/distant-hills.webp', '/scene/foreground-detail.webp', '/scene/grass-material.webp']
+  const imageSources = ['/scene/sky.webp', '/scene/distant-hills.webp', options.grassSource || '/scene/foreground-detail.webp', '/scene/grass-material.webp']
   const images = imageSources.map((source, index) => {
     const image = new Image()
     image.decoding = 'async'
-    image.fetchPriority = index === 3 ? 'low' : 'high'
-    if (index !== 3) image.src = source
+    image.fetchPriority = grassOnly || index === 3 ? 'low' : 'high'
+    if (requiredImages.includes(index)) image.src = source
     return image
   })
 
@@ -222,9 +225,9 @@ export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElem
     if (disposed || contextLost) return
     try {
       releaseResources()
-      resources = createResources(gl!)
+      resources = createResources(gl!, grassOnly)
       try {
-        cmykPass = createCmykPass(gl!)
+        cmykPass = createCmykPass(gl!, grassOnly ? { responsiveSize: () => [window.innerWidth, window.innerHeight] } : undefined)
         host.dataset.effect = 'halftone-cmyk'
         delete host.dataset.effectError
       } catch (error) {
@@ -255,7 +258,7 @@ export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElem
   function activate() {
     if (!resources || disposed || contextLost) return
     try {
-      for (let index = 0; index < 3; index++) uploadImage(index)
+      requiredImages.forEach(uploadImage)
       if (detailReady) uploadImage(3)
       resize()
       const error = gl!.getError()
@@ -318,7 +321,7 @@ export function mountMeadowRenderer(canvas: HTMLCanvasElement, host: HTMLDivElem
   canvas.addEventListener('webglcontextrestored', restoreContext)
 
   // Start network/decode work and compile both GPU passes in parallel.
-  const primaryImages = Promise.all(images.slice(0, 3).map(image => image.decode()))
+  const primaryImages = Promise.all(requiredImages.map(index => images[index].decode()))
   initialize()
   primaryImages.then(() => {
     primaryReady = true

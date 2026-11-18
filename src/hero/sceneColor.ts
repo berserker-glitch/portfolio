@@ -19,10 +19,17 @@ function colorMatrix(grade: Grade) {
   return [...matrix, 0, 0, 0, 1, 0]
 }
 
+const grass = colorMatrix({ gain: [0.8558, 0.87154, 0.88466], lift: [0.01083, 0.00844, 0.02639], saturation: 0.72, contrast: 0.95 })
+
 export const sceneColorGrades = {
   sky: colorMatrix({ gain: [0.87, 0.98, 1.04], lift: [0.065, -0.006, -0.042], saturation: 0.93, contrast: 0.99 }),
   hills: colorMatrix({ gain: [1.06, 0.99, 0.82], lift: [0.008, 0.004, 0.012], saturation: 0.88, contrast: 1.04 }),
-  grass: colorMatrix({ gain: [0.8558, 0.87154, 0.88466], lift: [0.01083, 0.00844, 0.02639], saturation: 0.72, contrast: 0.95 }),
+  grass,
+  // Lift the hillside photograph before lighting and ink, keeping the
+  // hero's color balance and the cutout's original alpha row.
+  workGrass: grass.map((value, index) => index < 15
+    ? value * 1.18 + (index % 5 === 4 ? 0.045 : 0)
+    : value),
 }
 
 // Generate the GLSL and SVG filters from the same matrices so loss of WebGL
