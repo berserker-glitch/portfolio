@@ -24,9 +24,9 @@ export default function MeadowScene() {
         </defs>
       </svg>
       <div className="meadow-fallback">
-        <img className="scene-layer scene-sky" src="/scene/sky.webp" alt="" fetchPriority="high" />
-        <img className="scene-layer scene-hills" src="/scene/distant-hills.webp" alt="" />
-        <img className="scene-layer scene-grass" src="/scene/foreground-detail.webp" alt="" fetchPriority="high" />
+        <img className="scene-layer scene-sky" src="/scene/sky.webp" alt="" decoding="async" fetchPriority="high" />
+        <img className="scene-layer scene-hills" src="/scene/distant-hills.webp" alt="" decoding="async" />
+        <img className="scene-layer scene-grass" src="/scene/foreground-detail.webp" alt="" decoding="async" fetchPriority="high" />
       </div>
       <canvas className="meadow-canvas" ref={canvas} />
     </div>

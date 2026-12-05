@@ -54,17 +54,6 @@
 .project-card:has(.project-open:focus-visible) .project-preview { outline: 2px solid var(--lime); outline-offset: -2px; }
 .project-stack:empty { display: none; }
 
-/* One transparent output from the hero renderer avoids image seams and keeps
-   its lighting, wind, camera motion, and CMYK screen identical to the hero. */
-.projects-meadow { position: absolute; z-index: -1; inset: auto 0 0; aspect-ratio: 3 / 1; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to bottom, #000 78%, transparent); }
-.projects-grass { position: absolute; inset: 0; }
-.projects-grass > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.projects-grass > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.projects-grass > img { visibility: hidden; filter: url('#meadow-workGrass-grade'); }
-.projects-grass > canvas { opacity: 0; }
-.projects-grass[data-renderer='webgl'] > canvas { opacity: 1; }
-.projects-grass[data-renderer='fallback'] > img { visibility: visible; }
-
 .project-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 48px); margin: auto; padding: clamp(24px, 4vw, 40px); overflow: auto; border: 1px solid rgb(243 241 220 / 18%); border-radius: 18px; background: #2b3a29; color: var(--ivory); overscroll-behavior: contain; }
 .project-dialog::backdrop { background: rgb(12 22 13 / 76%); backdrop-filter: blur(5px); }
 .project-dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 38px; color: rgb(243 241 220 / 72%); font-size: 12px; }
@@ -119,8 +108,12 @@
   [data-project='el-patio-cultural'] .project-identity h3 { font-size: 24px; }
 }
 
+.projects-track { height: var(--project-track-height, auto); }
+
 .projects-list--stacked {
   --project-slide-gap: clamp(56px, 8vw, 144px);
+  position: sticky;
+  top: var(--project-pin-top, 24px);
   width: 100%;
   padding-inline: max(var(--gutter), calc((100% - var(--projects-max-width)) / 2));
   overflow: clip;

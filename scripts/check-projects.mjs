@@ -70,10 +70,9 @@ async function check(configuration) {
         stacked: Boolean(work.querySelector('.projects-list--stacked')),
         titles: cards.map(card => card.querySelector('h3').textContent.replace('↗', '').trim()),
         projectPreviews: cards.map(card => {
-          const preview = card.querySelector('svg.project-preview')
-          const image = preview?.querySelector('image')
-          return preview?.getAttribute('viewBox') === '0 0 1280 800'
-            && image?.getAttribute('href')?.startsWith('data:image/webp;base64,')
+          const preview = card.querySelector('img.project-preview')
+          return preview?.naturalWidth === 1280 && preview.naturalHeight === 800
+            && preview.src.startsWith('data:image/webp;base64,')
         }),
         mainLandmarks: document.querySelectorAll('main').length,
         overflow: document.documentElement.scrollWidth > clientWidth,
@@ -116,6 +115,7 @@ async function check(configuration) {
     }
 
     let stackLayersValid = true
+    let stackKeyboardWorks = true
     if (layout.stacked) {
       const last = layout.modalIDs.length - 1
       for (const step of [0, last - 0.36, 2.9, last, 0.5, 0]) {
@@ -137,15 +137,19 @@ async function check(configuration) {
           return slidesSideways && stage.left <= 1 && stage.right >= document.documentElement.clientWidth - 1
             && slides.every(slide => {
               const preview = slide.querySelector('.project-preview')
-              const { top, bottom } = preview.getBoundingClientRect()
-              const svg = preview.viewBox.baseVal
-              const image = preview.querySelector('image').getBBox()
-              return top >= 0 && bottom <= innerHeight + 1 && image.x === 0 && image.y === 0
-                && image.width === svg.width && image.height === svg.height
+              const { top, bottom, width, height } = preview.getBoundingClientRect()
+              return top >= 0 && bottom <= innerHeight + 1 && Math.abs(width / 1.6 - height) <= 1
             })
         })
         stackLayersValid &&= valid
       }
+      await showProject(0)
+      await page.locator('.project-open').first().focus()
+      await page.keyboard.press('Tab')
+      stackKeyboardWorks = await page.locator('.project-open').nth(1).evaluate(button => {
+        const card = button.closest('.project-card')
+        return button === document.activeElement && card.hasAttribute('data-project-slide')
+      })
     }
 
     const dialogs = []
@@ -234,6 +238,7 @@ async function check(configuration) {
     if (layout.mainLandmarks !== 1 || layout.overflow || !layout.cardsFit || (!layout.stacked && layout.cardsOverlap) || !layout.continuousBoundary) failures.push('layout')
     if (configuration.reduced && layout.stacked) failures.push('reduced motion')
     if (!stackLayersValid) failures.push('stack layers and screenshot framing')
+    if (!stackKeyboardWorks) failures.push('keyboard navigation through stacked projects')
     if (!anchorWorks || !closeButtonWorks || !backdropWorks || !keyboardFocusTrapped) failures.push('navigation or closing')
     if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsTouch || !layout.sectionContentFits || !layout.stackInAbout) failures.push('page section layout')
     if (!layout.continuousWorkBackground || !layout.sharedContactColor) failures.push('section color continuity')

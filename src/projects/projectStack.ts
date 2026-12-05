@@ -1,81 +1,96 @@
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
-
-const topInset = 24
+const minimumInset = 24
 
 export function mountProjectStack(list: HTMLDivElement) {
+  const track = list.parentElement!
   const cards = [...list.querySelectorAll<HTMLElement>('.project-card')]
-  const media = gsap.matchMedia()
+  const last = cards.length - 1
+  if (last < 1) return
 
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    let pin: ScrollTrigger | undefined
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  let inset = 0
+  let distance = 0
+  let previousStep = -1
+  let visible: number[] = []
 
-    function render({ progress }: ScrollTrigger) {
-      const step = progress * (cards.length - 1)
-      const current = Math.floor(step)
-      const transition = gsap.utils.clamp(0, 1, (step - current - 0.28) / 0.72)
-      const incoming = transition > 0 ? current + 1 : -1
-      cards.forEach((card, index) => {
-        card.toggleAttribute('data-project-slide', index === current || index === incoming)
-        const offset = index === incoming ? 1 - transition : index === current ? -transition : 0
-        card.style.translate = offset ? `calc(${offset * 100}% + var(--project-slide-gap) * ${offset}) 0` : ''
-      })
+  function render() {
+    if (!distance) return
+    const progress = Math.min(1, Math.max(0, (inset - track.getBoundingClientRect().top) / distance))
+    const step = progress * last
+    if (step === previousStep) return
+    previousStep = step
+    const current = Math.floor(step)
+    const transition = Math.max(0, (step - current - 0.28) / 0.72)
+    const next = transition > 0 ? [current, current + 1] : [current]
+
+    for (const index of visible) {
+      if (next.includes(index)) continue
+      cards[index].removeAttribute('data-project-slide')
+      cards[index].style.removeProperty('translate')
     }
-
-    function clearStack() {
-      pin?.kill()
-      pin = undefined
-      list.classList.remove('projects-list--stacked')
-      cards.forEach(card => {
-        card.removeAttribute('data-project-slide')
-        card.style.removeProperty('translate')
-      })
+    for (const index of next) {
+      const card = cards[index]
+      const offset = current === index ? -transition : 1 - transition
+      if (!visible.includes(index)) card.setAttribute('data-project-slide', '')
+      card.style.translate = offset ? `calc(${offset * 100}% + var(--project-slide-gap) * ${offset}) 0` : ''
     }
+    visible = next
+  }
 
-    function updateLayout() {
-      list.classList.add('projects-list--stacked')
-      if (list.offsetHeight > window.innerHeight - topInset * 2) {
-        clearStack()
-        return
-      }
-
-      if (pin) return
-      pin = ScrollTrigger.create({
-        trigger: list,
-        start: () => `top ${Math.max(topInset, Math.floor((window.innerHeight - list.offsetHeight) / 2))}px`,
-        end: () => `+=${Math.round(window.innerHeight * 0.75) * (cards.length - 1)}`,
-        pin: true,
-        onUpdate: render,
-        onRefresh: render,
-      })
-      render(pin)
+  function clearStack() {
+    distance = 0
+    previousStep = -1
+    list.classList.remove('projects-list--stacked')
+    track.style.removeProperty('--project-track-height')
+    track.style.removeProperty('--project-pin-top')
+    for (const index of visible) {
+      cards[index].removeAttribute('data-project-slide')
+      cards[index].style.removeProperty('translate')
     }
+    visible = []
+  }
 
-    function revealFocusedCard(event: FocusEvent) {
-      const target = event.target
-      if (!pin || !(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
-      const index = cards.findIndex(card => card.contains(target))
-      if (index < 0 || (index === 0 && window.scrollY < pin.start)) return
-      const top = pin.start + (pin.end - pin.start) * index / (cards.length - 1)
-      window.scrollTo({ top: Math.ceil(top), behavior: 'instant' })
-      ScrollTrigger.update()
-    }
-
-    const observer = new ResizeObserver(updateLayout)
-    observer.observe(list)
-    window.addEventListener('resize', updateLayout)
-    list.addEventListener('focusin', revealFocusedCard)
-    updateLayout()
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', updateLayout)
-      list.removeEventListener('focusin', revealFocusedCard)
+  function updateLayout() {
+    if (!motion.matches) {
       clearStack()
+      return
     }
-  })
+    list.classList.add('projects-list--stacked')
+    const height = list.offsetHeight
+    if (height > innerHeight - minimumInset * 2) {
+      clearStack()
+      return
+    }
+    inset = Math.max(minimumInset, Math.floor((innerHeight - height) / 2))
+    distance = Math.round(innerHeight * 0.75) * last
+    track.style.setProperty('--project-pin-top', `${inset}px`)
+    track.style.setProperty('--project-track-height', `${height + distance}px`)
+    render()
+  }
 
-  return () => media.revert()
+  function revealFocusedCard(event: FocusEvent) {
+    const target = event.target
+    if (!distance || !(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+    const index = cards.findIndex(card => card.contains(target))
+    const start = scrollY + track.getBoundingClientRect().top - inset
+    if (index < 0 || (index === 0 && scrollY < start)) return
+    scrollTo({ top: Math.ceil(start + distance * index / last), behavior: 'instant' })
+    render()
+  }
+
+  const observer = new ResizeObserver(updateLayout)
+  observer.observe(list)
+  motion.addEventListener('change', updateLayout)
+  window.addEventListener('resize', updateLayout)
+  window.addEventListener('scroll', render, { passive: true })
+  list.addEventListener('focusin', revealFocusedCard)
+  updateLayout()
+
+  return () => {
+    observer.disconnect()
+    motion.removeEventListener('change', updateLayout)
+    window.removeEventListener('resize', updateLayout)
+    window.removeEventListener('scroll', render)
+    list.removeEventListener('focusin', revealFocusedCard)
+    clearStack()
+  }
 }

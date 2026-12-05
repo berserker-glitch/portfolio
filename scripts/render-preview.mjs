@@ -114,6 +114,7 @@ async function verify() {
     });
   }
   await document.fonts.ready;
+  document.querySelectorAll('img[loading="lazy"]').forEach(image => { image.loading = 'eager'; });
   await Promise.all([...document.images].map(image => image.decode().catch(() => null)));
   await Promise.all(document.getAnimations()
     .filter(animation => animation.effect?.getTiming().iterations !== Infinity)

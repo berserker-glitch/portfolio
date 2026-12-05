@@ -40,41 +40,45 @@ export default function Projects() {
         </header>
       </div>
 
-      <div className="projects-list" ref={list}>
-        {projects.map(project => (
-          <article
-            className="project-card"
-            data-project={project.id}
-            key={project.id}
-            aria-labelledby={`title-${project.id}`}
-          >
-            <div className="project-identity">
-              <p className="project-category">{project.category}</p>
-              <h3 id={`title-${project.id}`}>
-                <button className="project-open" type="button" aria-haspopup="dialog" aria-controls="project-dialog" onClick={() => setSelected(project)}>
-                  <span>{project.name}</span><span className="project-open-arrow" aria-hidden="true">↗</span>
-                </button>
-              </h3>
-              <div className="project-caption">
-                <p className="project-description">{project.description}</p>
-                <ul className="project-stack" aria-label={`${project.name} technologies`}>
-                  {project.stack.map(technology => <li key={technology}>{technology}</li>)}
-                </ul>
+      <div className="projects-track">
+        <div className="projects-list" ref={list}>
+          {projects.map(project => (
+            <article
+              className="project-card"
+              data-project={project.id}
+              key={project.id}
+              aria-labelledby={`title-${project.id}`}
+            >
+              <div className="project-identity">
+                <p className="project-category">{project.category}</p>
+                <h3 id={`title-${project.id}`}>
+                  <button className="project-open" type="button" aria-haspopup="dialog" aria-controls="project-dialog" onClick={() => setSelected(project)}>
+                    <span>{project.name}</span><span className="project-open-arrow" aria-hidden="true">↗</span>
+                  </button>
+                </h3>
+                <div className="project-caption">
+                  <p className="project-description">{project.description}</p>
+                  <ul className="project-stack" aria-label={`${project.name} technologies`}>
+                    {project.stack.map(technology => <li key={technology}>{technology}</li>)}
+                  </ul>
+                </div>
               </div>
-            </div>
-            <div className="project-content">
-              <svg
-                className="project-preview"
-                viewBox="0 0 1280 800"
-                role="img"
-                aria-label={`${project.name} project preview`}
-                style={{ backgroundColor: project.previewBackground }}
-              >
-                <image href={project.preview} width="1280" height="800" />
-              </svg>
-            </div>
-          </article>
-        ))}
+              <div className="project-content">
+                <img
+                  className="project-preview"
+                  src={project.preview}
+                  alt={`${project.name} project preview`}
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  style={{ backgroundColor: project.previewBackground }}
+                />
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       <dialog

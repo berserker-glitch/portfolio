@@ -19,18 +19,11 @@ const fragmentSource = halftoneCmykFragmentShader
   .replace('float cellsPerSide = mix(400.0, 7.0, pow(u_size, 0.7));', 'float cellsPerSide = u_screenCells;')
   .replaceAll('texture(', 'texture2D(')
   .replaceAll(/\bfragColor\b/g, 'gl_FragColor')
-  // A dot spans several pixels. If its ink samples cross the cutout, the
-  // light paper color would show through as a fringe around the grass.
-  .replace('colorMask(uvK, cellCenterK, getBlack(texK)', `
-        coverage = min(coverage, min(min(texC.a, texM.a), min(texY.a, texK.a)));
-        colorMask(uvK, cellCenterK, getBlack(texK)`)
-  .replace(/void\s+main\s*\(\s*\)\s*\{/, 'void renderPaperHalftone(out float coverage) { coverage = 1.0;') + `
+  .replace('void main()', 'void renderPaperHalftone()') + `
 void main() {
-  float coverage;
-  renderPaperHalftone(coverage);
-  vec4 original = texture2D(u_image, v_imageUV);
-  float inkMix = u_halftoneMix * smoothstep(0.35, 0.95, min(coverage, original.a));
-  gl_FragColor = vec4(mix(original.rgb, gl_FragColor.rgb, inkMix), original.a);
+  renderPaperHalftone();
+  vec3 original = texture2D(u_image, v_imageUV).rgb;
+  gl_FragColor = vec4(mix(original, gl_FragColor.rgb, u_halftoneMix), 1.0);
 }
 `
 
@@ -41,7 +34,7 @@ export type CmykPass = {
   dispose: () => void
 }
 
-export function createCmykPass(gl: WebGLRenderingContext, options: { responsiveSize?: () => readonly [number, number] } = {}): CmykPass {
+export function createCmykPass(gl: WebGLRenderingContext): CmykPass {
   if (!gl.getExtension('OES_standard_derivatives')) {
     throw new Error('CMYK halftone requires standard shader derivatives.')
   }
@@ -138,8 +131,7 @@ export function createCmykPass(gl: WebGLRenderingContext, options: { responsiveS
         // Size the printed dots in CSS pixels, rather than giving a tall phone
         // the same number of large cells as a desktop. Ease the ink strength
         // down on compact screens so the landscape keeps its detail.
-        const [responsiveWidth, responsiveHeight] = options.responsiveSize?.() || [cssWidth, cssHeight]
-        const viewportAmount = Math.max(0, Math.min(1, (Math.min(responsiveWidth, responsiveHeight) - 420) / 480))
+        const viewportAmount = Math.max(0, Math.min(1, (Math.min(cssWidth, cssHeight) - 420) / 480))
         const spacious = viewportAmount * viewportAmount * (3 - 2 * viewportAmount)
         const dotSpacing = 1.8 + spacious * 2.2
         gl.useProgram(program)
@@ -163,7 +155,6 @@ export function createCmykPass(gl: WebGLRenderingContext, options: { responsiveS
       beginScene() { gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer) },
       draw(sceneProgram) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.viewport(0, 0, width, height)
         gl.useProgram(program)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
         gl.useProgram(sceneProgram)
