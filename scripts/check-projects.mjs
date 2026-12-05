@@ -63,8 +63,9 @@ async function check(configuration) {
       const workSurface = work.closest('.work-and-about')
       const workOverlap = -parseFloat(getComputedStyle(work).scrollMarginTop)
       const about = document.getElementById('about')
+      const techStack = document.getElementById('tech-stack')
       const contact = document.getElementById('contact')
-      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .contact-shell, .contact-email, .contact-copy button, .back-to-top')].map(element => element.getBoundingClientRect())
+      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .tech-stack, .tech-stack-group li, .contact-shell, .contact-email, .contact-copy button, .back-to-top')].map(element => element.getBoundingClientRect())
       return {
         stacked: Boolean(work.querySelector('.projects-list--stacked')),
         titles: cards.map(card => card.querySelector('h3').textContent.replace('↗', '').trim()),
@@ -83,6 +84,7 @@ async function check(configuration) {
         sectionOrder: sections.map(section => section.id),
         sectionsTouch: sectionBounds.every((box, index) => index <= 1 || Math.abs(box.top - sectionBounds[index - 1].bottom) <= 1),
         sectionContentFits: contentBounds.every(box => box.left >= 0 && box.right <= clientWidth + 1),
+        stackInAbout: about.contains(techStack),
         continuousWorkBackground: Boolean(workSurface?.contains(about) && workSurface.contains(contact) && workSurface.querySelector('.work-atmosphere')),
         sharedContactColor: getComputedStyle(contact).backgroundColor === getComputedStyle(about).backgroundColor,
         emailDestination: contact.querySelector('.contact-email').getAttribute('href'),
@@ -233,7 +235,7 @@ async function check(configuration) {
     if (configuration.reduced && layout.stacked) failures.push('reduced motion')
     if (!stackLayersValid) failures.push('stack layers and screenshot framing')
     if (!anchorWorks || !closeButtonWorks || !backdropWorks || !keyboardFocusTrapped) failures.push('navigation or closing')
-    if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsTouch || !layout.sectionContentFits) failures.push('page section layout')
+    if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsTouch || !layout.sectionContentFits || !layout.stackInAbout) failures.push('page section layout')
     if (!layout.continuousWorkBackground || !layout.sharedContactColor) failures.push('section color continuity')
     if (!layout.displayFontLoaded || !layout.displayHeadingsUseFont || !layout.desktopDescriptionFits) failures.push('display typography')
     if (layout.emailDestination !== 'mailto:yassermbarek25@gmail.com' || layout.githubDestination !== 'https://github.com/berserker-glitch') failures.push('contact destinations')
