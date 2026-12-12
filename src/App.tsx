@@ -6,14 +6,11 @@ import Contact from './contact/Contact'
 export default function App() {
   return (
     <main>
-      <a className="skip-link" href="#hero-heading">Skip to introduction</a>
+      <a className="skip-link" href="#work">Skip to projects</a>
       <Hero />
-      <div className="work-and-about">
-        <div className="work-atmosphere" aria-hidden="true" />
-        <Projects />
-        <About />
-        <Contact />
-      </div>
+      <Projects />
+      <About />
+      <Contact />
     </main>
   )
 }

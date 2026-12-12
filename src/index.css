@@ -1,76 +1,54 @@
 @font-face {
-  font-family: 'Basteleur Moonlight';
-  src: url('/fonts/basteleur-moonlight.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Onest';
   src: url('/fonts/onest-latin-variable.woff2') format('woff2');
-  font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
+  --paper: #faf9f6;
+  --ink: #191916;
+  --secondary: #63635d;
+  --line: #d9d8d1;
+  --accent: #eb532b;
+  --gutter: clamp(20px, 5vw, 100px);
+  --ease: cubic-bezier(.22, 1, .36, 1);
   font-family: 'Onest', sans-serif;
-  color: #f3f1dc;
-  background: #1c2b14;
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  --ivory: #f3f1dc;
-  --lime: #d5e861;
-  --forest: #153b30;
-  --work-ground: #1c2b14;
-  --gutter: clamp(24px, 6.5vw, 144px);
-  --font-display: 'Basteleur Moonlight', 'Onest', sans-serif;
 }
 
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; min-width: 0; min-height: 100%; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
-html::-webkit-scrollbar { width: 12px; height: 12px; }
-html::-webkit-scrollbar-track, html::-webkit-scrollbar-corner { background: transparent; }
-html::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgb(243 241 220 / 38%), rgb(243 241 220 / 18%));
-  background-clip: padding-box;
-  box-shadow: inset 0 0 0 1px rgb(255 255 245 / 16%);
-}
-html::-webkit-scrollbar-thumb:hover { background-image: linear-gradient(180deg, rgb(243 241 220 / 58%), rgb(243 241 220 / 30%)); }
-@supports not selector(::-webkit-scrollbar) {
-  html { scrollbar-width: thin; scrollbar-color: rgb(243 241 220 / 35%) transparent; }
-}
-@media (forced-colors: active) {
-  html { scrollbar-color: auto; }
-  html::-webkit-scrollbar-thumb { background: CanvasText; box-shadow: none; }
-}
-body { margin: 0; font-family: 'Onest', sans-serif; }
-a { color: inherit; }
-button { color: inherit; font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-a:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 7px;
-  border-radius: 2px;
-}
-::selection { color: var(--forest); background: var(--lime); }
+html, dialog { scrollbar-width: thin; scrollbar-color: #aaa9a1 transparent; }
+body, h1, h2, h3, p, figure, dl, dd, ul { margin: 0; }
+a { text-decoration: none; color: inherit; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+section:focus { outline: none; }
+::selection { color: var(--ink); background: #ffb9a1; }
+img, svg { display: block; }
+em { font: italic 400 1.13em/.9 'Instrument Serif', Georgia, serif; letter-spacing: -.035em; }
+.shell { width: min(1480px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.arrow { width: 1.3em; height: 1.3em; flex: none; }
+.arrow--up-right { transform: rotate(-45deg); }
+.arrow--up { transform: rotate(-90deg); }
+.arrow--down { transform: rotate(90deg); }
+.skip-link { position: absolute; z-index: 5; left: 16px; top: 12px; padding: 12px 16px; background: var(--paper); transform: translateY(-160%); }
+.skip-link:focus { transform: none; }
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  container-type: size;
-  width: 100%;
-  height: 100svh;
-  min-height: 360px;
-  overflow: clip;
-}
-
-@media (max-width: 600px) {
-  :root { --gutter: clamp(24px, 7vw, 40px); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation: none !important; }
 }
