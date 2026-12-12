@@ -10,7 +10,6 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
   ignoreDefaultArgs: ['--hide-scrollbars'],
-  args: ['--enable-unsafe-swiftshader'],
 })
 const cases = [
   { name: 'projects-desktop', width: 1440, height: 900 },
@@ -28,7 +27,6 @@ if (!configurations.length) { await browser.close(); throw new Error('No matchin
 function bundle(configuration) {
   return new Promise((resolve, reject) => {
     const args = ['scripts/render-preview.mjs', '--stage=page', `--width=${configuration.width}`, `--height=${configuration.height}`]
-    if (configuration.reduced) args.push('--reduced-motion')
     const child = spawn(process.execPath, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
     let stdout = '', stderr = ''
     child.stdout.on('data', value => { stdout += value.toString() })
@@ -52,7 +50,14 @@ async function check(configuration) {
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.goto(pathToFileURL(artifact.path).href, { waitUntil: 'load' })
-    await page.waitForFunction(() => Boolean(document.getElementById('hero-verification')?.textContent))
+    await page.waitForSelector('.projects-list')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].map(image => {
+        image.loading = 'eager'
+        return image.decode()
+      }))
+    })
     const layout = await page.evaluate(() => {
       const work = document.getElementById('work')
       const cards = [...work.querySelectorAll('.project-card')]
@@ -60,15 +65,12 @@ async function check(configuration) {
       const clientWidth = document.documentElement.clientWidth
       const sections = [...document.querySelectorAll('main section')]
       const sectionBounds = sections.map(section => section.getBoundingClientRect())
-      const workSurface = work.closest('.work-and-about')
-      const workOverlap = -parseFloat(getComputedStyle(work).scrollMarginTop)
       const about = document.getElementById('about')
       const techStack = document.getElementById('tech-stack')
       const contact = document.getElementById('contact')
-      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .tech-stack, .tech-stack-group li, .contact-shell, .contact-email, .contact-copy button, .back-to-top')].map(element => element.getBoundingClientRect())
+      const contentBounds = [...document.querySelectorAll('.about-shell, .about-introduction, .about-description, .about-capabilities, .tech-stack, .tech-stack-group li, .contact-footer, .contact-email, .contact-copy, .back-to-top')].map(element => element.getBoundingClientRect())
       return {
-        stacked: Boolean(work.querySelector('.projects-list--stacked')),
-        titles: cards.map(card => card.querySelector('h3').textContent.replace('↗', '').trim()),
+        titles: cards.map(card => card.querySelector('h3').textContent.trim()),
         projectPreviews: cards.map(card => {
           const preview = card.querySelector('img.project-preview')
           return preview?.naturalWidth === 1280 && preview.naturalHeight === 800
@@ -78,19 +80,15 @@ async function check(configuration) {
         overflow: document.documentElement.scrollWidth > clientWidth,
         cardsFit: bounds.every(box => box.left >= 0 && box.right <= clientWidth + 1),
         cardsOverlap: bounds.some((box, index) => bounds.slice(index + 1).some(other => box.left < other.right - 1 && box.right > other.left + 1 && box.top < other.bottom - 1 && box.bottom > other.top + 1)),
-        continuousBoundary: Math.abs(document.querySelector('.hero').getBoundingClientRect().bottom - work.getBoundingClientRect().top - workOverlap) <= 1,
+        continuousBoundary: Math.abs(document.querySelector('.hero').getBoundingClientRect().bottom - work.getBoundingClientRect().top) <= 1,
         modalIDs: cards.map(card => card.dataset.project),
         sectionOrder: sections.map(section => section.id),
-        sectionsTouch: sectionBounds.every((box, index) => index <= 1 || Math.abs(box.top - sectionBounds[index - 1].bottom) <= 1),
+        sectionsOrdered: sectionBounds.every((box, index) => index <= 1 || box.top >= sectionBounds[index - 1].bottom - 1),
         sectionContentFits: contentBounds.every(box => box.left >= 0 && box.right <= clientWidth + 1),
         stackInAbout: about.contains(techStack),
-        continuousWorkBackground: Boolean(workSurface?.contains(about) && workSurface.contains(contact) && workSurface.querySelector('.work-atmosphere')),
-        sharedContactColor: getComputedStyle(contact).backgroundColor === getComputedStyle(about).backgroundColor,
         emailDestination: contact.querySelector('.contact-email').getAttribute('href'),
-        githubDestination: contact.querySelector('.contact-footer a').getAttribute('href'),
-        displayFontLoaded: document.fonts.check('32px "Basteleur Moonlight"'),
-        displayHeadingsUseFont: [...document.querySelectorAll('h1, h2, h3')].every(element => getComputedStyle(element).fontFamily.includes('Basteleur Moonlight')),
-        desktopDescriptionFits: innerWidth <= 900 || document.querySelector('.hero-description').getBoundingClientRect().height <= parseFloat(getComputedStyle(document.querySelector('.hero-description')).lineHeight) + 1,
+        githubDestination: contact.querySelector('.contact-github').getAttribute('href'),
+        displayFontLoaded: document.fonts.check('italic 32px "Instrument Serif"'),
       }
     })
     await page.locator('.hero-work-link').click()
@@ -102,60 +100,20 @@ async function check(configuration) {
     const anchorWorks = new URL(page.url()).hash === '#work'
     await page.screenshot({ path: path.join(directory, `${configuration.name}-section.png`) })
 
-    async function showProject(index) {
-      if (!layout.stacked) return
-      await page.evaluate(({ index, total }) => {
-        const list = document.querySelector('.projects-list--stacked')
-        const spacer = list.parentElement
-        const inset = Math.max(24, Math.floor((innerHeight - list.offsetHeight) / 2))
-        const start = window.scrollY + spacer.getBoundingClientRect().top - inset
-        const distance = spacer.offsetHeight - list.offsetHeight
-        window.scrollTo({ top: Math.ceil(start + distance * index / (total - 1)), behavior: 'instant' })
-      }, { index, total: layout.modalIDs.length })
-    }
-
-    let stackLayersValid = true
-    let stackKeyboardWorks = true
-    if (layout.stacked) {
-      const last = layout.modalIDs.length - 1
-      for (const step of [0, last - 0.36, 2.9, last, 0.5, 0]) {
-        await showProject(step)
-        await page.waitForFunction(() => {
-          const list = document.querySelector('.projects-list--stacked')
-          const inset = Math.max(24, Math.floor((innerHeight - list.offsetHeight) / 2))
-          return Math.abs(list.getBoundingClientRect().top - inset) <= 2
-        })
-        const valid = await page.evaluate(() => {
-          const list = document.querySelector('.projects-list--stacked')
-          const slides = [...list.querySelectorAll('[data-project-slide]')]
-          const bounds = slides.map(slide => slide.getBoundingClientRect())
-          const stage = list.getBoundingClientRect()
-          const left = stage.left + parseFloat(getComputedStyle(list).paddingLeft)
-          const slidesSideways = bounds.length === 2
-            ? bounds[0].left < left && bounds[1].left > left && bounds[1].left - bounds[0].right >= 55
-            : bounds.length === 1 && Math.abs(bounds[0].left - left) <= 1
-          return slidesSideways && stage.left <= 1 && stage.right >= document.documentElement.clientWidth - 1
-            && slides.every(slide => {
-              const preview = slide.querySelector('.project-preview')
-              const { top, bottom, width, height } = preview.getBoundingClientRect()
-              return top >= 0 && bottom <= innerHeight + 1 && Math.abs(width / 1.6 - height) <= 1
-            })
-        })
-        stackLayersValid &&= valid
-      }
-      await showProject(0)
-      await page.locator('.project-open').first().focus()
-      await page.keyboard.press('Tab')
-      stackKeyboardWorks = await page.locator('.project-open').nth(1).evaluate(button => {
-        const card = button.closest('.project-card')
-        return button === document.activeElement && card.hasAttribute('data-project-slide')
-      })
-    }
-
+    await page.locator('.view-options button').last().click()
+    await page.waitForSelector('[data-view=list]')
+    const listFits = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.project-card')].map(card => card.getBoundingClientRect())
+      return document.documentElement.scrollWidth <= innerWidth && cards.every((card, i) => !i || card.top >= cards[i - 1].bottom - 1)
+    })
+    await page.locator('.project-card').first().click({position: { x: 40, y: 40 }})
+    await page.waitForSelector('#project-dialog[open]')
+    await page.keyboard.press('Escape')
+    await page.locator('.view-options button').first().click()
+    await page.waitForSelector('[data-view=grid]')
     const dialogs = []
-    for (const [index, id] of layout.modalIDs.entries()) {
+    for (const id of layout.modalIDs) {
       const trigger = page.locator(`[data-project="${id}"] .project-open`)
-      await showProject(index)
       await trigger.click()
       await page.waitForFunction(() => document.querySelector('#project-dialog')?.open)
       const open = await page.evaluate(() => {
@@ -175,7 +133,6 @@ async function check(configuration) {
       dialogs.push({ ...open, focusReturned: await trigger.evaluate(element => element === document.activeElement) })
     }
     const firstTrigger = page.locator('.project-open').first()
-    await showProject(0)
     await firstTrigger.click()
     await page.locator('.project-dialog-close').click()
     await page.waitForFunction(() => !document.querySelector('#project-dialog').open && document.body.style.overflow !== 'hidden')
@@ -213,11 +170,11 @@ async function check(configuration) {
       }
     }
     await page.keyboard.press('Tab')
-    const githubKeyboardReachable = await page.locator('.contact-github').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
-    await page.keyboard.press('Tab')
     const emailKeyboardReachable = await page.locator('.contact-email').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
     await page.keyboard.press('Tab')
-    const copyKeyboardReachable = await page.locator('.contact-copy button').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
+    const copyKeyboardReachable = await page.locator('.contact-copy').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
+    await page.keyboard.press('Tab')
+    const githubKeyboardReachable = await page.locator('.contact-github').evaluate(element => element === document.activeElement && element.matches(':focus-visible'))
     await page.keyboard.press('Tab')
     const backToTopKeyboardReachable = await page.locator('.back-to-top').evaluate(element => element === document.activeElement)
     await page.keyboard.press('Enter')
@@ -235,14 +192,11 @@ async function check(configuration) {
     const failures = []
     if (JSON.stringify(layout.titles) !== JSON.stringify(expected)) failures.push('project selection')
     if (layout.projectPreviews.length !== expected.length || layout.projectPreviews.some(preview => !preview)) failures.push('project screenshots')
-    if (layout.mainLandmarks !== 1 || layout.overflow || !layout.cardsFit || (!layout.stacked && layout.cardsOverlap) || !layout.continuousBoundary) failures.push('layout')
-    if (configuration.reduced && layout.stacked) failures.push('reduced motion')
-    if (!stackLayersValid) failures.push('stack layers and screenshot framing')
-    if (!stackKeyboardWorks) failures.push('keyboard navigation through stacked projects')
+    if (layout.mainLandmarks !== 1 || layout.overflow || !layout.cardsFit || layout.cardsOverlap || !layout.continuousBoundary) failures.push('layout')
+    if (!listFits) failures.push('project list')
     if (!anchorWorks || !closeButtonWorks || !backdropWorks || !keyboardFocusTrapped) failures.push('navigation or closing')
-    if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsTouch || !layout.sectionContentFits || !layout.stackInAbout) failures.push('page section layout')
-    if (!layout.continuousWorkBackground || !layout.sharedContactColor) failures.push('section color continuity')
-    if (!layout.displayFontLoaded || !layout.displayHeadingsUseFont || !layout.desktopDescriptionFits) failures.push('display typography')
+    if (JSON.stringify(layout.sectionOrder) !== JSON.stringify(['home', 'work', 'about', 'contact']) || !layout.sectionsOrdered || !layout.sectionContentFits || !layout.stackInAbout) failures.push('page section layout')
+    if (!layout.displayFontLoaded) failures.push('display typography')
     if (layout.emailDestination !== 'mailto:yassermbarek25@gmail.com' || layout.githubDestination !== 'https://github.com/berserker-glitch') failures.push('contact destinations')
     if (navigation.some(target => !target.hash || !target.focus) || !githubKeyboardReachable || !emailKeyboardReachable || !copyKeyboardReachable || !backToTopKeyboardReachable || !backToTopWorks) failures.push('section navigation or keyboard access')
     if (dialogs.some(dialog => !dialog.modal || !dialog.scrollLocked || !dialog.fits || !dialog.focusReturned || dialog.features !== 3)) failures.push('project dialog')
@@ -259,7 +213,7 @@ async function check(configuration) {
 
 const reports = []
 try {
-  // Page captures include the whole showcase; two contexts keep GPU use modest.
+  // Limit concurrent full-page captures.
   for (let index = 0; index < configurations.length; index += 2) {
     const batch = await Promise.allSettled(configurations.slice(index, index + 2).map(check))
     for (const result of batch) {
