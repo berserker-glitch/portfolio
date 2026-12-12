@@ -16,7 +16,6 @@
     "verify:projects": "node scripts/check-projects.mjs"
   },
   "dependencies": {
-    "@paper-design/shaders": "0.0.82",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

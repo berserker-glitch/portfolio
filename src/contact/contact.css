@@ -1,194 +1,42 @@
-.contact {
-  --contact-forest: var(--work-ground);
-  --contact-paper: #f1e8cc;
-  --contact-rule: #b59646;
-  --contact-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.36' filter='url(%23n)'/%3E%3C/svg%3E");
-  color: var(--ivory);
+.contact { background: #ff744a; color: #231913; }
+.contact-footer { padding-top: clamp(72px, 8vw, 148px); text-align: center; }
+.contact h2 {
+  font-size: min(15vw, 242px);
+  line-height: 1;
+  letter-spacing: -.08em;
+  font-weight: 510;
 }
-
-.contact-shell {
-  width: min(1320px, calc(100% - var(--gutter) * 2));
-  margin-inline: auto;
-}
-
-.contact-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(24px, 4vw, 68px);
-  padding-block: clamp(64px, 7vw, 112px);
-}
-
-.contact-main h2 {
-  margin: 0;
-  font: 400 clamp(27px, 2.3vw, 36px)/1.2 var(--font-display);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-}
-
-.contact-main h2::after {
-  display: block;
-  width: clamp(64px, 8vw, 120px);
-  height: 2px;
-  margin-top: 16px;
-  background: var(--contact-rule);
-  content: '';
-}
-
-.contact-byline {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
-
-.contact-byline p {
-  margin: 0;
-  font-size: 13px;
-}
-
-.contact-github {
-  display: inline-flex;
-  align-items: center;
-  gap: .45em;
-  min-height: 44px;
-  border-bottom: 2px solid var(--contact-rule);
-  font-size: clamp(15px, 1.35vw, 19px);
-  text-decoration: none;
-}
-
-.contact-slip {
-  position: relative;
-  isolation: isolate;
-  color: var(--contact-forest);
-}
-
-.contact-slip::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--contact-texture), radial-gradient(ellipse at 55% 15%, #faf2dc, var(--contact-paper));
-  background-blend-mode: soft-light;
-  mask:
-    radial-gradient(circle at 7px 0, transparent 3px, #000 3.7px) 0 0 / 14px 5px repeat-x,
-    linear-gradient(#000 0 0) 0 5px / 100% calc(100% - 5px) no-repeat;
-  pointer-events: none;
-  content: '';
-}
-
-.contact-slip-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: stretch;
-  column-gap: clamp(20px, 2vw, 32px);
-}
-
-.contact-address,
+.contact-address, .contact a, .contact-copy, .contact-links { display: flex; align-items: center; }
+.contact-address { justify-content: center; margin-top: clamp(24px, 3vw, 50px); gap: 14px; }
+.contact a { min-height: 44px; gap: 5px; }
+.contact a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.contact-email { font-size: clamp(16px, 2.45vw, 40px); letter-spacing: -.045em; font-weight: 500; }
 .contact-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
+  width: 44px;
+  height: 44px;
+  flex: none;
   justify-content: center;
-  padding-block: clamp(24px, 2.5vw, 40px);
+  border-radius: 50%;
+  border: 1px solid #23191370;
+  transition: background .25s;
 }
-
-.contact-address {
-  align-items: flex-start;
-  gap: .15rem;
-}
-
-.contact-email-label {
-  font-size: 13px;
-  font-weight: 550;
-}
-
-.contact-email {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  max-width: 100%;
-  font: 400 clamp(20px, 2vw, 29px)/1.25 var(--font-display);
+.contact-copy svg { width: 20px; height: 20px; }
+.contact-copy:hover { background: #ffffff42; }
+.contact-copy-status { margin-top: 12px; min-height: 20px; font-size: 14px; }
+.contact-links {
+  margin-top: clamp(44px, 7vw, 120px);
+  padding-block: 22px;
+  border-top: 1px solid #23191355;
+  justify-content: space-between;
+  gap: 18px;
+  font-size: 15px;
+  font-weight: 500;
   letter-spacing: -.02em;
-  overflow-wrap: anywhere;
-  text-decoration: none;
 }
-
-.contact-copy {
-  position: relative;
-  align-items: center;
-}
-
-.contact-copy button {
-  min-height: 44px;
-  min-inline-size: 7.5em;
-  padding: .55em 1.2em;
-  border: 1px solid var(--contact-forest);
-  background: var(--contact-forest);
-  color: var(--ivory);
-  cursor: pointer;
-  font: inherit;
-  font-size: clamp(14px, 1.1vw, 16px);
-  white-space: nowrap;
-}
-
-.contact-copy-status:not(.contact-copy-status--error) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.contact-copy-status--error {
-  max-width: 20ch;
-  margin-top: 8px;
-  font-size: .8rem;
-  text-align: center;
-}
-
-.back-to-top {
-  display: flex;
-  align-items: center;
-  gap: .5em;
-  min-height: 44px;
-  padding-inline-start: clamp(20px, 2vw, 32px);
-  background: radial-gradient(circle, var(--contact-forest) 1.7px, transparent 2.3px) left top / 5px 12px repeat-y;
-  font-size: clamp(14px, 1.1vw, 16px);
-  font-weight: 550;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.contact-slip :is(a, button):focus-visible {
-  outline-color: var(--contact-forest);
-  outline-offset: 4px;
-}
-
-.back-to-top:focus-visible { outline-offset: -5px; }
-
-@media (hover: hover) and (pointer: fine) {
-  .contact-github:hover { color: var(--lime); }
-  .contact-slip a:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .contact-copy button:hover { background: #374925; }
-}
-
-@media (max-width: 640px) {
-  .contact-main {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding-block: 48px 36px;
-  }
-
-  .contact-main h2 { font-size: 28px; text-wrap: pretty; }
-  .contact-byline p { font-size: 12px; }
-  .contact-slip-inner {
-    grid-template-columns: 1fr auto;
-    gap: 0 16px;
-    padding-bottom: 20px;
-  }
-
-  .contact-address { grid-column: 1 / -1; padding-block: 26px 13px; }
-  .contact-copy { align-items: flex-start; padding: 0; }
-  .contact-copy-status--error { text-align: left; }
-  .back-to-top { padding-inline-start: 18px; }
+@media (max-width: 620px) {
+  .contact-links { flex-wrap: wrap; gap: 10px; font-size: 14px; }
+  .contact-links span { order: 1; width: 100%; }
+  .contact-address { gap: 8px; }
+  .contact-email { font-size: 4.65vw; }
+  .contact h2 { font-size: 19vw; }
 }

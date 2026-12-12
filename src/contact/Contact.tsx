@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Arrow from '../Arrow'
 import './contact.css'
 
 const email = 'yassermbarek25@gmail.com'
@@ -17,34 +18,27 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact" aria-labelledby="contact-heading" tabIndex={-1}>
-      <footer className="contact-footer">
-        <div className="contact-main contact-shell">
-          <h2 id="contact-heading">Tell me what you're building.</h2>
-          <div className="contact-byline">
-            <a className="contact-github" href="https://github.com/berserker-glitch" target="_blank" rel="noopener noreferrer">
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-            <p>© {new Date().getFullYear()} Yasser Mbarek</p>
-          </div>
+      <footer className="contact-footer shell">
+        <h2 id="contact-heading">Let’s <em>talk.</em></h2>
+        <div className="contact-address">
+          <a className="contact-email" href={`mailto:${email}`}>{email} <Arrow /></a>
+          <button className="contact-copy" type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address">
+            <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
+              {copyStatus === 'copied' ? <path d="M3 12l6 6L21 5" /> : <>
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1" />
+              </>}
+            </svg>
+          </button>
         </div>
-
-        <div className="contact-slip">
-          <div className="contact-slip-inner contact-shell">
-            <div className="contact-address">
-              <span className="contact-email-label">Email</span>
-              <a className="contact-email" href={`mailto:${email}`}>{email}</a>
-            </div>
-            <div className="contact-copy">
-              <button type="button" onClick={copyEmail}>
-                {copyStatus === 'copied' ? 'Copied!' : 'Copy email'}
-              </button>
-              <span className={`contact-copy-status contact-copy-status--${copyStatus}`} role="status">
-                {copyStatus === 'copied' && 'Email address copied.'}
-                {copyStatus === 'error' && "Couldn't copy. You can select the address to copy it."}
-              </span>
-            </div>
-            <a className="back-to-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
-          </div>
+        <p className="contact-copy-status" role="status">
+          {copyStatus === 'copied' && 'Email address copied.'}
+          {copyStatus === 'error' && 'Select the address to copy it manually.'}
+        </p>
+        <div className="contact-links">
+          <span>© {new Date().getFullYear()} Yasser Mbarek</span>
+          <a className="contact-github" href="https://github.com/berserker-glitch" target="_blank" rel="noopener noreferrer">GitHub <Arrow /></a>
+          <a className="back-to-top" href="#home">Back to top <Arrow direction="up" /></a>
         </div>
       </footer>
     </section>
