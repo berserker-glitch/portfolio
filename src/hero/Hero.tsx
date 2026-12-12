@@ -1,27 +1,22 @@
-import MeadowScene from './MeadowScene'
 import HeroHeader from './HeroHeader'
 import './hero.css'
 
 export default function Hero() {
   return (
-    <section className="hero" id="home" aria-labelledby="hero-heading">
-      <MeadowScene />
+    <section className="hero shell" id="home" aria-labelledby="hero-heading">
       <HeroHeader />
       <div className="hero-copy">
-        <p className="hero-eyebrow">Full-stack developer <span aria-hidden="true">·</span> Morocco</p>
-        <h1 id="hero-heading" tabIndex={-1}>
-          <span>I make websites</span>
-          <span>and web apps.</span>
+        <h1 id="hero-heading" aria-label="Full-stack developer based in Morocco.">
+          Full-stack developer<br />
+          based in{' '}
+          <a className="postcard" href="#about" aria-label="More about me">
+            <img src="/tangier.jpg" alt="" width="720" height="1080" fetchPriority="high" />
+          </a>{' '}
+          <em>Morocco.</em>
         </h1>
-        <p className="hero-description">I'm Yasser. I build the interface and the systems behind it.</p>
-        <div className="hero-actions">
-          <a className="hero-action hero-work-link" href="#work">
-            <span>View my work</span><span className="hero-action-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a className="hero-action hero-resume-link" href="/yasser-mbarek-resume.pdf" download>
-            <span>Download my resume</span><span className="hero-action-arrow" aria-hidden="true">↓</span>
-          </a>
-        </div>
+        <p className="hero-description">
+          I’m Yasser. I build websites and web apps, from the interfaces you see to the systems behind them.
+        </p>
       </div>
     </section>
   )
